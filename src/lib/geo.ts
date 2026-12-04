@@ -111,7 +111,6 @@ export async function searchPlaces(query: string): Promise<PlaceResult[]> {
   }));
 }
 
-/** Fetches elevation + IANA timezone + UTC offset in a single lightweight call. */
 export async function fetchGeoMetadata(
   latitude: number,
   longitude: number,
@@ -209,5 +208,41 @@ export async function reverseGeocode(
     /* ignore */
   }
 
+  return null;
+}
+
+/**
+ * Network IP geolocation fallback when GPS hardware times out or is unavailable.
+ */
+export async function detectLocationByIp(): Promise<PlaceResult | null> {
+  try {
+    const res = await fetch("https://ipwho.is/", { signal: AbortSignal.timeout(4500) });
+    if (res.ok) {
+      const d = (await res.json()) as {
+        success?: boolean;
+        city?: string;
+        region?: string;
+        country?: string;
+        latitude?: number;
+        longitude?: number;
+        timezone?: { id?: string; offset?: number };
+      };
+      if (d.success !== false && typeof d.latitude === "number" && typeof d.longitude === "number") {
+        const meta = await fetchGeoMetadata(d.latitude, d.longitude);
+        return {
+          name: d.city || "Estimated Location",
+          region: d.region || "",
+          country: d.country || "",
+          latitude: d.latitude,
+          longitude: d.longitude,
+          elevation: meta.elevation,
+          timezone: meta.timezone || d.timezone?.id,
+          utcOffsetSeconds: meta.utcOffsetSeconds ?? d.timezone?.offset,
+        };
+      }
+    }
+  } catch {
+    /* ignore */
+  }
   return null;
 }

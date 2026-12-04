@@ -11,8 +11,16 @@ import { useLocationSettings } from "@/context/location";
 import { DEFAULT_SETTINGS } from "@/lib/prayer-times";
 
 export function LocationDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { location, settings, setLocation, setSettings, detect, detecting, detectError } =
-    useLocationSettings();
+  const {
+    location,
+    settings,
+    setLocation,
+    setSettings,
+    detect,
+    detecting,
+    detectError,
+    detectNote,
+  } = useLocationSettings();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PlaceResult[]>([]);
   const [searching, setSearching] = useState(false);
@@ -55,7 +63,6 @@ export function LocationDialog({ open, onClose }: { open: boolean; onClose: () =
   const pickPlace = async (r: PlaceResult) => {
     setLocation(r);
     onClose();
-    // Ensure utcOffsetSeconds is populated if geocoding only gave IANA zone
     if (!r.utcOffsetSeconds) {
       const meta = await fetchGeoMetadata(r.latitude, r.longitude);
       setLocation({
@@ -111,22 +118,22 @@ export function LocationDialog({ open, onClose }: { open: boolean; onClose: () =
       <button
         aria-label="Close"
         onClick={onClose}
-        className="absolute inset-0 bg-overlay/50"
+        className="anim-backdrop absolute inset-0 bg-overlay/50"
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Location and calculation method"
-        className="relative w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-panel border border-hairline p-5 sm:p-6 shadow-2xl"
+        className="anim-sheet-up relative w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-panel border border-hairline p-5 sm:p-6 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.16em] text-brand font-semibold">
+            <p className="text-[11px] uppercase tracking-[0.16em] text-gold font-semibold">
               Location & Method
             </p>
             <h2 className="text-2xl font-semibold text-deep mt-0.5">Where are you praying?</h2>
             <p className="text-xs text-muted-foreground mt-1">
-              Currently: {location.name}
+              Active: {location.name}
               {location.region ? `, ${location.region}` : ""}
               {location.timezone ? ` · ${location.timezone}` : ""}
             </p>
@@ -135,7 +142,7 @@ export function LocationDialog({ open, onClose }: { open: boolean; onClose: () =
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="p-2 rounded-full hover:bg-mist text-muted-foreground hover:text-deep transition cursor-pointer"
+            className="menu-btn p-2 rounded-full bg-surface border border-hairline hover:bg-mist text-muted-foreground hover:text-deep cursor-pointer"
           >
             <X className="size-4" />
           </button>
@@ -145,12 +152,12 @@ export function LocationDialog({ open, onClose }: { open: boolean; onClose: () =
           type="button"
           onClick={detect}
           disabled={detecting}
-          className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-brand text-primary-foreground text-sm font-semibold px-4 py-3 rounded-2xl hover:bg-brand-soft transition disabled:opacity-60 cursor-pointer"
+          className="menu-btn mt-4 w-full inline-flex items-center justify-center gap-2 bg-brand text-primary-foreground text-sm font-semibold px-4 py-3 rounded-2xl hover:bg-brand-soft disabled:opacity-60 cursor-pointer shadow-xs"
         >
           {detecting ? (
             <>
               <Loader2 className="size-4 animate-spin" />
-              <span>Detecting GPS & timezone…</span>
+              <span>Detecting GPS, elevation & timezone…</span>
             </>
           ) : (
             <>
@@ -159,6 +166,9 @@ export function LocationDialog({ open, onClose }: { open: boolean; onClose: () =
             </>
           )}
         </button>
+        {detectNote && !detectError && (
+          <p className="mt-2 text-xs text-brand font-medium">{detectNote}</p>
+        )}
         {detectError && <p className="mt-2 text-xs text-destructive">{detectError}</p>}
 
         {/* Quick Cities */}
@@ -176,7 +186,7 @@ export function LocationDialog({ open, onClose }: { open: boolean; onClose: () =
                   key={city.name}
                   type="button"
                   onClick={() => pickPlace(city)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
+                  className={`menu-btn px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
                     active
                       ? "bg-brand text-primary-foreground border-brand"
                       : "bg-surface border-hairline text-deep hover:bg-mist"
@@ -263,7 +273,7 @@ export function LocationDialog({ open, onClose }: { open: boolean; onClose: () =
             type="button"
             onClick={applyManual}
             disabled={applyingManual}
-            className="mt-2 w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-brand border border-brand/30 rounded-xl py-2.5 hover:bg-mist transition cursor-pointer disabled:opacity-60"
+            className="menu-btn mt-2 w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-brand border border-brand/30 rounded-xl py-2.5 hover:bg-mist cursor-pointer disabled:opacity-60"
           >
             <MapPin className="size-3.5" />
             <span>{applyingManual ? "Resolving timezone & elevation…" : "Apply coordinates"}</span>
@@ -276,7 +286,8 @@ export function LocationDialog({ open, onClose }: { open: boolean; onClose: () =
             <div>
               <p className="text-xs font-semibold text-deep">Asr juristic school</p>
               <p className="text-[11px] text-muted-foreground mt-0.5">
-                Fajr {settings.fajrAngle}° · Isha {settings.ishaAngle}° · Maghrib +{settings.maghribLagMinutes}m
+                Fajr {settings.fajrAngle}° · Isha {settings.ishaAngle}° · Maghrib +
+                {settings.maghribLagMinutes}m
               </p>
             </div>
             <div className="flex gap-1.5">
@@ -285,7 +296,7 @@ export function LocationDialog({ open, onClose }: { open: boolean; onClose: () =
                   key={f}
                   type="button"
                   onClick={() => setSettings({ ...settings, asrShadowFactor: f })}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                  className={`menu-btn px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
                     settings.asrShadowFactor === f
                       ? "bg-brand text-primary-foreground"
                       : "border border-hairline text-muted-foreground hover:text-deep"

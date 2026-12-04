@@ -18,6 +18,7 @@ export const DEFAULT_GITHUB_BRANCH = "main";
 export const BLOGS_FILE_PATH = "public/content/blogs.json";
 
 const BLOG_CACHE_KEY = "shareek.blogs.cache";
+const BLOG_LOCAL_KEY = "shareek.blogs.local";
 const BASE = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
 
 export function estimateReadMinutes(text: string): number {
@@ -26,16 +27,38 @@ export function estimateReadMinutes(text: string): number {
 }
 
 export function slugify(title: string): string {
-  return title
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .slice(0, 72) || `post-${Date.now()}`;
+  return (
+    title
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .slice(0, 72) || `post-${Date.now()}`
+  );
 }
 
-export async function fetchPublishedBlogs(): Promise<BlogPost[]> {
+export function readLocalAdminBlogs(): BlogPost[] | null {
+  try {
+    const raw = localStorage.getItem(BLOG_LOCAL_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as BlogPost[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeLocalAdminBlogs(posts: BlogPost[]): void {
+  try {
+    localStorage.setItem(BLOG_LOCAL_KEY, JSON.stringify(posts));
+    localStorage.setItem(BLOG_CACHE_KEY, JSON.stringify(posts));
+  } catch {
+    /* ignore */
+  }
+}
+
+export async function fetchAllBlogsBase(): Promise<BlogPost[]> {
   const rawUrl = `https://raw.githubusercontent.com/${DEFAULT_GITHUB_OWNER}/${DEFAULT_GITHUB_REPO}/${DEFAULT_GITHUB_BRANCH}/${BLOGS_FILE_PATH}?t=${Date.now()}`;
   const localUrl = `${BASE}/content/blogs.json`;
 
@@ -51,7 +74,9 @@ export async function fetchPublishedBlogs(): Promise<BlogPost[]> {
     }
   };
 
-  // Prefer live GitHub raw file so admin updates appear immediately without waiting for rebuild
+  // If admin edited locally on this device and hasn't synced to GitHub yet, show local draft overrides first
+  const localOverride = readLocalAdminBlogs();
+
   const remote = await tryParse(rawUrl, 3800);
   if (remote) {
     try {
@@ -59,27 +84,19 @@ export async function fetchPublishedBlogs(): Promise<BlogPost[]> {
     } catch {
       /* ignore */
     }
-    return remote
-      .filter((p) => p.published)
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return localOverride ?? remote;
   }
 
-  // Fallback to bundled static file (works offline in APK)
+  if (localOverride) return localOverride;
+
   const local = await tryParse(localUrl, 2500);
-  if (local) {
-    return local
-      .filter((p) => p.published)
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }
+  if (local) return local;
 
-  // Last resort: cached copy
   try {
     const cached = localStorage.getItem(BLOG_CACHE_KEY);
     if (cached) {
       const parsed = JSON.parse(cached) as BlogPost[];
-      return parsed
-        .filter((p) => p.published)
-        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      if (Array.isArray(parsed)) return parsed;
     }
   } catch {
     /* ignore */
@@ -88,7 +105,14 @@ export async function fetchPublishedBlogs(): Promise<BlogPost[]> {
   return [];
 }
 
-// ── GitHub Contents API CMS helpers for /admin ───────────────────────
+export async function fetchPublishedBlogs(): Promise<BlogPost[]> {
+  const all = await fetchAllBlogsBase();
+  return all
+    .filter((p) => p.published)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+}
+
+// ── GitHub Contents API CMS helpers ──────────────────────────────────
 
 function toBase64Utf8(str: string): string {
   const bytes = new TextEncoder().encode(str);
@@ -150,13 +174,12 @@ export async function loadAdminBlogs(
   });
 
   if (res.status === 404) {
-    // Seed from local bundled file if file doesn't exist in repo yet
-    const local = await fetch(`${BASE}/content/blogs.json`).then((r) => (r.ok ? r.json() : []));
-    return { posts: Array.isArray(local) ? (local as BlogPost[]) : [], sha: null };
+    const base = await fetchAllBlogsBase();
+    return { posts: base, sha: null };
   }
 
   if (!res.ok) {
-    throw new Error(`Failed to load blogs (${res.status}).`);
+    throw new Error(`Failed to load blogs from GitHub (${res.status}).`);
   }
 
   const data = (await res.json()) as { content?: string; sha?: string };
@@ -206,6 +229,7 @@ export async function saveAdminBlogs(
   };
 
   try {
+    localStorage.removeItem(BLOG_LOCAL_KEY);
     localStorage.setItem(BLOG_CACHE_KEY, JSON.stringify(posts));
   } catch {
     /* ignore */

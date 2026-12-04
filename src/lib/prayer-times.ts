@@ -7,9 +7,6 @@
  *  - Isha     : disappearance of red twilight = sun 18° below the astronomical horizon.
  *  - Asr      : Shafi'i (shadow factor 1) or Hanafi (shadow factor 2).
  *  - Dhuhr    : solar transit (zawal).
- *
- * All computations use pure UTC epoch math calibrated to the target location's timezone
- * so prayer times remain accurate even when viewing cities in other timezones.
  */
 
 export type PrayerKey = "fajr" | "sunrise" | "dhuhr" | "asr" | "maghrib" | "isha";
@@ -17,11 +14,8 @@ export type PrayerKey = "fajr" | "sunrise" | "dhuhr" | "asr" | "maghrib" | "isha
 export interface GeoPoint {
   latitude: number;
   longitude: number;
-  /** metres above sea level */
   elevation: number;
-  /** optional IANA timezone name, e.g. "Asia/Kolkata" */
   timezone?: string;
-  /** optional fallback UTC offset in seconds */
   utcOffsetSeconds?: number;
 }
 
@@ -82,7 +76,6 @@ function sunPosition(jd: number): { declination: number; equationOfTime: number 
   return { declination, equationOfTime };
 }
 
-/** Dip of the visible horizon in degrees for an observer `metres` above sea level. */
 export function horizonDip(metres: number): number {
   if (!metres || metres <= 0) return 0;
   return 0.0347 * Math.sqrt(metres);
@@ -103,8 +96,8 @@ function sunAngleTime(ctx: Solar, angle: number, t: number, direction: "ccw" | "
   const noon = midDay(ctx, t);
   const numerator = -sin(angle) - sin(declination) * sin(ctx.latitude);
   const denominator = cos(declination) * cos(ctx.latitude);
-  const ratio = numerator / denominator;
-  if (ratio > 1 || ratio < -1) return NaN;
+  const ratio = denominator === 0 ? 1 : numerator / denominator;
+  if (ratio >= 1 || ratio <= -1) return NaN;
   const hourAngle = arccos(ratio) / 15;
   return noon + (direction === "ccw" ? -hourAngle : hourAngle);
 }
@@ -114,7 +107,6 @@ function asrAngle(ctx: Solar, factor: number, t: number): number {
   return -arccot(factor + tan(Math.abs(ctx.latitude - declination)));
 }
 
-/** Resolve UTC offset in minutes EAST of UTC for a given IANA timezone at `date`. */
 export function getTimezoneOffsetMinutes(
   date: Date,
   timeZone?: string,
@@ -137,15 +129,13 @@ export function getTimezoneOffsetMinutes(
       }
       if (/^GMT$/i.test(tzName) || /^UTC$/i.test(tzName)) return 0;
     } catch {
-      /* invalid or unsupported IANA zone; fall through */
+      /* invalid timezone; fall through */
     }
   }
   if (typeof fallbackOffsetSeconds === "number" && Number.isFinite(fallbackOffsetSeconds)) {
     return Math.round(fallbackOffsetSeconds / 60);
   }
   if (typeof longitude === "number" && Number.isFinite(longitude)) {
-    // Only if browser timezone isn't matching and no zone metadata was resolved,
-    // keep browser offset when close, else estimate 15° solar zone.
     const browserOffset = -date.getTimezoneOffset();
     const solarHours = Math.round(longitude / 15);
     if (Math.abs(browserOffset / 60 - solarHours) <= 2.5) return browserOffset;
@@ -216,15 +206,26 @@ export function computePrayerTimes(
   let isha = 19 / 24;
 
   for (let i = 0; i < 3; i += 1) {
-    fajr = sunAngleTime(ctx, settings.fajrAngle, fajr, "ccw") / 24;
-    sunrise = sunAngleTime(ctx, horizonAngle, sunrise, "ccw") / 24;
-    dhuhr = midDay(ctx, dhuhr) / 24;
-    asr = sunAngleTime(ctx, asrAngle(ctx, settings.asrShadowFactor, asr), asr, "cw") / 24;
-    maghrib = sunAngleTime(ctx, horizonAngle, maghrib, "cw") / 24;
-    isha = sunAngleTime(ctx, settings.ishaAngle, isha, "cw") / 24;
+    const f = sunAngleTime(ctx, settings.fajrAngle, fajr, "ccw");
+    const sr = sunAngleTime(ctx, horizonAngle, sunrise, "ccw");
+    const dh = midDay(ctx, dhuhr);
+    const as = sunAngleTime(ctx, asrAngle(ctx, settings.asrShadowFactor, asr), asr, "cw");
+    const mg = sunAngleTime(ctx, horizonAngle, maghrib, "cw");
+    const is = sunAngleTime(ctx, settings.ishaAngle, isha, "cw");
+
+    sunrise = (Number.isFinite(sr) ? sr : 6) / 24;
+    dhuhr = (Number.isFinite(dh) ? dh : 12) / 24;
+    asr = (Number.isFinite(as) ? as : 15) / 24;
+    maghrib = (Number.isFinite(mg) ? mg : 18) / 24;
+
+    // High-latitude 1/7th night safety fallback if sun never reaches Fajr/Isha depression
+    const nightHours = 24 - (maghrib * 24 - sunrise * 24);
+    fajr = (Number.isFinite(f) ? f : sunrise * 24 - nightHours / 7) / 24;
+    isha = (Number.isFinite(is) ? is : maghrib * 24 + nightHours / 7) / 24;
   }
 
-  const sunsetHours = sunAngleTime(ctx, horizonAngle, 18 / 24, "cw");
+  const sunsetHoursRaw = sunAngleTime(ctx, horizonAngle, maghrib, "cw");
+  const sunsetHours = Number.isFinite(sunsetHoursRaw) ? sunsetHoursRaw : maghrib * 24;
   maghrib = (sunsetHours + settings.maghribLagMinutes / 60) / 24;
 
   const tzHours = tzOffsetMin / 60;
@@ -239,7 +240,6 @@ export function computePrayerTimes(
     isha: toLocalHours(isha),
   };
 
-  // Midnight UTC for (year, month, day) in the target timezone
   const localMidnightUtcMs = Date.UTC(year, month - 1, day) - tzOffsetMin * 60_000;
 
   const times = {} as Record<PrayerKey, Date>;

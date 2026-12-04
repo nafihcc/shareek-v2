@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { DEFAULT_SETTINGS, type MethodSettings } from "@/lib/prayer-times";
-import { fetchGeoMetadata, reverseGeocode } from "@/lib/geo";
+import { detectLocationByIp, fetchGeoMetadata, reverseGeocode } from "@/lib/geo";
 import { getNativeLocation } from "@/lib/native";
 
 export interface SavedLocation {
@@ -44,6 +44,7 @@ interface LocationContextValue {
   settings: MethodSettings;
   detecting: boolean;
   detectError: string | null;
+  detectNote: string | null;
   setLocation: (loc: SavedLocation) => void;
   setSettings: (s: MethodSettings) => void;
   detect: () => void;
@@ -63,55 +64,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const [settings, setSettingsState] = useState<MethodSettings>(DEFAULT_SETTINGS);
   const [detecting, setDetecting] = useState(false);
   const [detectError, setDetectError] = useState<string | null>(null);
-
-  useEffect(() => {
-    try {
-      const rawLoc =
-        window.localStorage.getItem(LOC_KEY) ?? window.localStorage.getItem(LEGACY_LOC_KEY);
-      if (rawLoc) {
-        const parsed = JSON.parse(rawLoc) as SavedLocation;
-        if (
-          typeof parsed.latitude === "number" &&
-          typeof parsed.longitude === "number" &&
-          Number.isFinite(parsed.latitude) &&
-          Number.isFinite(parsed.longitude)
-        ) {
-          setLocationState(parsed);
-          setIsDefault(false);
-          // Backfill timezone metadata once if missing from older saved location
-          if (!parsed.timezone) {
-            void fetchGeoMetadata(parsed.latitude, parsed.longitude).then((meta) => {
-              if (meta.timezone) {
-                const enriched = {
-                  ...parsed,
-                  elevation: parsed.elevation || meta.elevation,
-                  timezone: meta.timezone,
-                  utcOffsetSeconds: meta.utcOffsetSeconds,
-                };
-                setLocationState(enriched);
-                try {
-                  window.localStorage.setItem(LOC_KEY, JSON.stringify(enriched));
-                } catch {
-                  /* ignore */
-                }
-              }
-            });
-          }
-        }
-      }
-      const rawSet =
-        window.localStorage.getItem(SET_KEY) ?? window.localStorage.getItem(LEGACY_SET_KEY);
-      if (rawSet) {
-        const saved = JSON.parse(rawSet) as Partial<MethodSettings>;
-        const merged: MethodSettings = { ...DEFAULT_SETTINGS, ...saved };
-        merged.fajrAngle = Math.round(merged.fajrAngle);
-        merged.ishaAngle = Math.round(merged.ishaAngle);
-        setSettingsState(merged);
-      }
-    } catch {
-      /* ignore corrupted storage */
-    }
-  }, []);
+  const [detectNote, setDetectNote] = useState<string | null>(null);
 
   const setLocation = useCallback((loc: SavedLocation) => {
     setLocationState(loc);
@@ -134,11 +87,10 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const enrichAndSave = useCallback(
-    async (latitude: number, longitude: number, altitude: number | null) => {
+    async (latitude: number, longitude: number, altitude: number | null, note?: string) => {
       const initialElev = altitude != null && Number.isFinite(altitude) ? Math.max(altitude, 0) : 0;
-      // Update coordinates immediately so UI responds without waiting for network
       setLocation({
-        name: "Current location",
+        name: "Locating…",
         region: `${latitude.toFixed(3)}, ${longitude.toFixed(3)}`,
         country: "",
         latitude,
@@ -167,6 +119,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         timezone: meta?.timezone,
         utcOffsetSeconds: meta?.utcOffsetSeconds,
       });
+      if (note) setDetectNote(note);
     },
     [setLocation],
   );
@@ -174,15 +127,20 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const detect = useCallback(async () => {
     setDetecting(true);
     setDetectError(null);
+    setDetectNote(null);
 
     try {
       let coords: { latitude: number; longitude: number; altitude: number | null } | null = null;
+      let sourceNote = "GPS location updated.";
+
+      // Tier 1: Native Android LocationManager instant fix if running in APK
+      const nativeLoc = getNativeLocation();
 
       if (typeof navigator !== "undefined" && navigator.geolocation) {
         try {
           const pos = await getBrowserPosition({
             enableHighAccuracy: true,
-            timeout: 7000,
+            timeout: 6500,
             maximumAge: 120000,
           });
           coords = {
@@ -193,8 +151,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         } catch (err) {
           const geoErr = err as GeolocationPositionError | undefined;
           if (geoErr?.code === 1) {
-            // Permission denied — try native bridge only if OS actually granted it
-            const nativeLoc = getNativeLocation();
             if (nativeLoc) {
               coords = {
                 latitude: nativeLoc.latitude,
@@ -203,15 +159,15 @@ export function LocationProvider({ children }: { children: ReactNode }) {
               };
             } else {
               throw new Error(
-                "Location permission was denied. Enable it in settings or search for your city below.",
+                "Location permission was denied. Allow location in browser/app settings or search your city below.",
               );
             }
           } else {
-            // Fallback to low-accuracy network/Wi-Fi location
+            // Tier 2: Low-accuracy Wi-Fi / cell positioning
             try {
               const pos = await getBrowserPosition({
                 enableHighAccuracy: false,
-                timeout: 8000,
+                timeout: 7000,
                 maximumAge: 300000,
               });
               coords = {
@@ -220,7 +176,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
                 altitude: pos.coords.altitude,
               };
             } catch {
-              const nativeLoc = getNativeLocation();
               if (nativeLoc) {
                 coords = {
                   latitude: nativeLoc.latitude,
@@ -228,35 +183,109 @@ export function LocationProvider({ children }: { children: ReactNode }) {
                   altitude: nativeLoc.altitude ?? null,
                 };
               } else {
+                // Tier 3: Network IP city estimate when GPS signal is unavailable
+                const ipPlace = await detectLocationByIp();
+                if (ipPlace) {
+                  setLocation(ipPlace);
+                  setDetectNote("GPS unavailable; estimated city via network IP.");
+                  return;
+                }
                 throw new Error(
-                  "Could not read GPS signal. Try moving near a window or search for your city below.",
+                  "Could not detect your location automatically. Please search your city below.",
                 );
               }
             }
           }
         }
+      } else if (nativeLoc) {
+        coords = {
+          latitude: nativeLoc.latitude,
+          longitude: nativeLoc.longitude,
+          altitude: nativeLoc.altitude ?? null,
+        };
       } else {
-        const nativeLoc = getNativeLocation();
-        if (nativeLoc) {
-          coords = {
-            latitude: nativeLoc.latitude,
-            longitude: nativeLoc.longitude,
-            altitude: nativeLoc.altitude ?? null,
-          };
-        } else {
-          throw new Error("This browser cannot access your location. Please search your city.");
+        const ipPlace = await detectLocationByIp();
+        if (ipPlace) {
+          setLocation(ipPlace);
+          setDetectNote("Estimated city via network IP.");
+          return;
         }
+        throw new Error("Location detection unavailable. Please search your city.");
       }
 
       if (coords) {
-        await enrichAndSave(coords.latitude, coords.longitude, coords.altitude);
+        await enrichAndSave(coords.latitude, coords.longitude, coords.altitude, sourceNote);
       }
     } catch (err) {
       setDetectError(err instanceof Error ? err.message : "Could not detect your location.");
     } finally {
       setDetecting(false);
     }
-  }, [enrichAndSave]);
+  }, [enrichAndSave, setLocation]);
+
+  useEffect(() => {
+    let hasSaved = false;
+    try {
+      const rawLoc =
+        window.localStorage.getItem(LOC_KEY) ?? window.localStorage.getItem(LEGACY_LOC_KEY);
+      if (rawLoc) {
+        const parsed = JSON.parse(rawLoc) as SavedLocation;
+        if (
+          typeof parsed.latitude === "number" &&
+          typeof parsed.longitude === "number" &&
+          Number.isFinite(parsed.latitude) &&
+          Number.isFinite(parsed.longitude)
+        ) {
+          hasSaved = true;
+          setLocationState(parsed);
+          setIsDefault(false);
+          if (!parsed.timezone) {
+            void fetchGeoMetadata(parsed.latitude, parsed.longitude).then((meta) => {
+              if (meta.timezone) {
+                const enriched = {
+                  ...parsed,
+                  elevation: parsed.elevation || meta.elevation,
+                  timezone: meta.timezone,
+                  utcOffsetSeconds: meta.utcOffsetSeconds,
+                };
+                setLocationState(enriched);
+                try {
+                  window.localStorage.setItem(LOC_KEY, JSON.stringify(enriched));
+                } catch {
+                  /* ignore */
+                }
+              }
+            });
+          }
+        }
+      }
+
+      const rawSet =
+        window.localStorage.getItem(SET_KEY) ?? window.localStorage.getItem(LEGACY_SET_KEY);
+      if (rawSet) {
+        const saved = JSON.parse(rawSet) as Partial<MethodSettings>;
+        const merged: MethodSettings = { ...DEFAULT_SETTINGS, ...saved };
+        merged.fajrAngle = Math.round(merged.fajrAngle);
+        merged.ishaAngle = Math.round(merged.ishaAngle);
+        setSettingsState(merged);
+      }
+    } catch {
+      /* ignore corrupted storage */
+    }
+
+    // If no saved location yet and permission is already granted, auto-detect silently
+    if (!hasSaved && typeof navigator !== "undefined" && navigator.permissions?.query) {
+      void navigator.permissions
+        .query({ name: "geolocation" })
+        .then((res) => {
+          if (res.state === "granted") {
+            void detect();
+          }
+        })
+        .catch(() => {});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const value = useMemo(
     () => ({
@@ -265,11 +294,22 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       settings,
       detecting,
       detectError,
+      detectNote,
       setLocation,
       setSettings,
       detect,
     }),
-    [location, isDefault, settings, detecting, detectError, setLocation, setSettings, detect],
+    [
+      location,
+      isDefault,
+      settings,
+      detecting,
+      detectError,
+      detectNote,
+      setLocation,
+      setSettings,
+      detect,
+    ],
   );
 
   return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>;

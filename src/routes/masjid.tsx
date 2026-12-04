@@ -12,6 +12,7 @@ import {
   Search,
 } from "lucide-react";
 import { useLocationSettings } from "@/context/location";
+import { detectLocationByIp } from "@/lib/geo";
 import { getNativeLocation } from "@/lib/native";
 import {
   VERIFIED_MASJIDS,
@@ -51,46 +52,59 @@ function MasjidPage() {
     setGpsActive(false);
   }, [location.latitude, location.longitude]);
 
-  const requestDeviceGPS = () => {
+  const requestDeviceGPS = async () => {
     setErrorNote(null);
-    if (!navigator.geolocation) {
-      const nativeLoc = getNativeLocation();
+    setLoading(true);
+    const nativeLoc = getNativeLocation();
+
+    const tryPos = (high: boolean, timeout: number) =>
+      new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: high,
+          timeout,
+          maximumAge: high ? 60000 : 180000,
+        });
+      });
+
+    try {
+      if (typeof navigator !== "undefined" && navigator.geolocation) {
+        try {
+          const p = await tryPos(true, 6000);
+          setUserCoords({ lat: p.coords.latitude, lng: p.coords.longitude });
+          setGpsActive(true);
+          return;
+        } catch {
+          try {
+            const p = await tryPos(false, 7000);
+            setUserCoords({ lat: p.coords.latitude, lng: p.coords.longitude });
+            setGpsActive(true);
+            return;
+          } catch {
+            /* fall through */
+          }
+        }
+      }
+
       if (nativeLoc) {
         setUserCoords({ lat: nativeLoc.latitude, lng: nativeLoc.longitude });
         setGpsActive(true);
-      } else {
-        setErrorNote("Geolocation is unavailable in this browser.");
+        return;
       }
-      return;
-    }
 
-    setLoading(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setUserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      const ipPlace = await detectLocationByIp();
+      if (ipPlace) {
+        setUserCoords({ lat: ipPlace.latitude, lng: ipPlace.longitude });
         setGpsActive(true);
-      },
-      () => {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            setUserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-            setGpsActive(true);
-          },
-          () => {
-            const nativeLoc = getNativeLocation();
-            if (nativeLoc) {
-              setUserCoords({ lat: nativeLoc.latitude, lng: nativeLoc.longitude });
-              setGpsActive(true);
-            } else {
-              setErrorNote("Could not acquire GPS fix. Showing results for your saved city.");
-              setLoading(false);
-            }
-          },
-          { enableHighAccuracy: false, timeout: 7000, maximumAge: 180000 },
-        );
-      },
-      { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 },
-    );
+        setErrorNote("GPS unavailable; showing masajid near your network location.");
+        return;
+      }
+
+      setErrorNote("Could not acquire GPS fix. Showing results for your saved city.");
+      setLoading(false);
+    } catch {
+      setErrorNote("Could not acquire GPS fix.");
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -143,7 +157,7 @@ function MasjidPage() {
       <header className="border-b border-hairline pb-6 mb-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">
               OpenStreetMap · {gpsActive ? "Live GPS" : location.name}
             </p>
             <h1 className="mt-1 text-3xl sm:text-4xl font-semibold text-deep font-display tracking-tight">
@@ -154,8 +168,8 @@ function MasjidPage() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={requestDeviceGPS}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+              onClick={() => void requestDeviceGPS()}
+              className={`menu-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
                 gpsActive
                   ? "bg-brand text-primary-foreground border-brand"
                   : "bg-panel border-hairline text-deep hover:bg-mist"
@@ -179,7 +193,7 @@ function MasjidPage() {
                 key={r}
                 type="button"
                 onClick={() => setRadiusKm(r)}
-                className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                className={`menu-btn px-3 py-1.5 rounded-lg cursor-pointer ${
                   radiusKm === r
                     ? "bg-brand text-primary-foreground font-semibold"
                     : "text-muted-foreground hover:text-deep"
@@ -202,7 +216,7 @@ function MasjidPage() {
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`px-3 py-1.5 rounded-xl border font-medium transition cursor-pointer ${
+                className={`menu-btn px-3 py-1.5 rounded-xl border font-medium cursor-pointer ${
                   activeTab === id
                     ? "bg-brand/10 border-brand/35 text-brand font-semibold"
                     : "bg-panel border-hairline text-muted-foreground hover:text-deep"
@@ -246,7 +260,7 @@ function MasjidPage() {
               setActiveTab("all");
               setRadiusKm(25);
             }}
-            className="mt-4 px-4 py-2 rounded-xl bg-brand text-primary-foreground text-xs font-semibold cursor-pointer"
+            className="menu-btn mt-4 px-4 py-2 rounded-xl bg-brand text-primary-foreground text-xs font-semibold cursor-pointer"
           >
             Search 25 km
           </button>
@@ -334,7 +348,7 @@ function MasjidPage() {
                     href={mapsUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand text-primary-foreground text-xs font-semibold hover:bg-brand-soft transition"
+                    className="menu-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand text-primary-foreground text-xs font-semibold hover:bg-brand-soft"
                   >
                     <span>Directions</span>
                     <ExternalLink className="size-3" />

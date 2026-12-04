@@ -81,7 +81,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Prayer times computed for your exact coordinates, elevation, and timezone, with Noble Quran, Qibla compass, categorized Adhkar, and worship tracker.",
       },
       { property: "og:type", content: "website" },
-      { name: "theme-color", content: "#1e4d4f" },
+      { name: "theme-color", content: "#0e5a4e" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

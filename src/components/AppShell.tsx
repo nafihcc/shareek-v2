@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import {
+  BarChart3,
   BookOpen,
   CalendarDays,
   ChevronDown,
@@ -14,7 +15,6 @@ import {
   ShieldCheck,
   Sparkles,
   User,
-  BarChart3,
   X,
 } from "lucide-react";
 import { useLocationSettings } from "@/context/location";
@@ -23,6 +23,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { NotificationToggle } from "@/components/NotificationToggle";
 import { PrayFirstSync } from "@/components/PrayFirstSync";
 import { ShareekLogo } from "@/components/ShareekLogo";
+import { IslamicPatternBackground } from "@/components/IslamicPatternBackground";
 
 const DESKTOP_PRIMARY = [
   { to: "/", label: "Prayers" },
@@ -34,12 +35,107 @@ const DESKTOP_PRIMARY = [
 ] as const;
 
 const MORE_ITEMS = [
-  { to: "/pray-first", label: "Pray First", desc: "Adhan & app lock", icon: ShieldCheck },
-  { to: "/dhikr", label: "Dhikr Counter", desc: "Daily tasbih tally", icon: Sparkles },
-  { to: "/tracker", label: "Worship Tracker", desc: "Log salah & Quran", icon: BarChart3 },
-  { to: "/calendar", label: "Monthly Timetable", desc: "Print PDF & CSV", icon: CalendarDays },
-  { to: "/methodology", label: "Methodology", desc: "Astronomical basis", icon: Info },
-  { to: "/about", label: "About", desc: "Contact & support", icon: User },
+  {
+    to: "/pray-first",
+    label: "Pray First",
+    desc: "Adhan & app lock",
+    icon: ShieldCheck,
+    tint: "bg-brand/12 text-brand",
+  },
+  {
+    to: "/dhikr",
+    label: "Dhikr Counter",
+    desc: "Daily tasbih tally",
+    icon: Sparkles,
+    tint: "bg-gold/15 text-gold",
+  },
+  {
+    to: "/tracker",
+    label: "Worship Tracker",
+    desc: "Log salah & Quran",
+    icon: BarChart3,
+    tint: "bg-sky-600/12 text-sky-700 dark:text-sky-400",
+  },
+  {
+    to: "/calendar",
+    label: "Timetable",
+    desc: "Monthly PDF & CSV",
+    icon: CalendarDays,
+    tint: "bg-indigo-600/12 text-indigo-700 dark:text-indigo-400",
+  },
+  {
+    to: "/methodology",
+    label: "Methodology",
+    desc: "Astronomical basis",
+    icon: Info,
+    tint: "bg-amber-600/12 text-amber-700 dark:text-amber-400",
+  },
+  {
+    to: "/about",
+    label: "About",
+    desc: "Contact & support",
+    icon: User,
+    tint: "bg-rose-600/12 text-rose-700 dark:text-rose-400",
+  },
+] as const;
+
+const MOBILE_MENU_ITEMS = [
+  {
+    to: "/masjid",
+    label: "Masajid",
+    desc: "Nearby mosques",
+    icon: MapPin,
+    tint: "bg-brand/12 text-brand",
+  },
+  {
+    to: "/pray-first",
+    label: "Pray First",
+    desc: "Adhan & app lock",
+    icon: ShieldCheck,
+    tint: "bg-emerald-600/12 text-emerald-700 dark:text-emerald-400",
+  },
+  {
+    to: "/blogs",
+    label: "Blogs",
+    desc: "Articles & notes",
+    icon: FileText,
+    tint: "bg-gold/15 text-gold",
+  },
+  {
+    to: "/dhikr",
+    label: "Dhikr",
+    desc: "Tasbih counter",
+    icon: Sparkles,
+    tint: "bg-amber-600/12 text-amber-700 dark:text-amber-400",
+  },
+  {
+    to: "/tracker",
+    label: "Tracker",
+    desc: "Daily worship",
+    icon: BarChart3,
+    tint: "bg-sky-600/12 text-sky-700 dark:text-sky-400",
+  },
+  {
+    to: "/calendar",
+    label: "Timetable",
+    desc: "Monthly PDF/CSV",
+    icon: CalendarDays,
+    tint: "bg-indigo-600/12 text-indigo-700 dark:text-indigo-400",
+  },
+  {
+    to: "/methodology",
+    label: "Methodology",
+    desc: "Solar angles",
+    icon: Info,
+    tint: "bg-teal-600/12 text-teal-700 dark:text-teal-400",
+  },
+  {
+    to: "/about",
+    label: "About",
+    desc: "Contact & support",
+    icon: User,
+    tint: "bg-rose-600/12 text-rose-700 dark:text-rose-400",
+  },
 ] as const;
 
 const MOBILE_TABS = [
@@ -56,23 +152,33 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
-  const inMore = MORE_ITEMS.some((m) => pathname.startsWith(m.to)) || pathname.startsWith("/masjid") || pathname.startsWith("/blogs") || pathname.startsWith("/admin");
+  const inMore =
+    MORE_ITEMS.some((m) => pathname.startsWith(m.to)) ||
+    pathname.startsWith("/masjid") ||
+    pathname.startsWith("/blogs") ||
+    pathname.startsWith("/admin");
 
   return (
-    <div className="min-h-screen bg-surface text-deep antialiased pb-24 lg:pb-8 flex flex-col">
+    <div className="relative min-h-screen bg-surface text-deep antialiased pb-24 lg:pb-8 flex flex-col">
+      <IslamicPatternBackground />
       <PrayFirstSync />
 
-      {/* Sticky Minimal Top Header */}
+      {/* Top Navigation Bar */}
       <header className="sticky top-0 z-30 bg-panel/95 border-b border-hairline">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
           {/* Brand */}
-          <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <ShareekLogo className="size-8 sm:size-9 shrink-0" />
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-lg font-semibold tracking-tight font-display text-deep">
-                Shareek
+          <Link to="/" className="flex items-center gap-2.5 shrink-0 menu-btn">
+            <ShareekLogo className="size-9 shrink-0" />
+            <div className="flex flex-col">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-lg font-semibold tracking-tight font-display text-deep">
+                  Shareek
+                </span>
+                <span className="text-xs font-arabic text-gold font-semibold">شَرِيك</span>
+              </div>
+              <span className="hidden sm:block text-[9px] uppercase tracking-[0.2em] text-muted-foreground -mt-0.5">
+                Prayer · Quran · Sunnah
               </span>
-              <span className="text-xs font-arabic text-brand/85">شَرِيك</span>
             </div>
           </Link>
 
@@ -82,9 +188,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.to}
                 to={item.to}
-                activeProps={{ className: "text-brand bg-brand/10 font-semibold" }}
+                activeProps={{ className: "text-primary-foreground bg-brand font-semibold shadow-xs" }}
                 activeOptions={{ exact: item.to === "/" }}
-                className="px-3 py-1.5 rounded-lg text-muted-foreground hover:text-deep hover:bg-mist transition"
+                className="menu-btn px-3.5 py-1.5 rounded-full text-muted-foreground hover:text-deep hover:bg-mist"
               >
                 {item.label}
               </Link>
@@ -95,33 +201,37 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => setMoreDesktop((v) => !v)}
-                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                className={`menu-btn inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full cursor-pointer ${
                   MORE_ITEMS.some((m) => pathname.startsWith(m.to))
-                    ? "text-brand bg-brand/10 font-semibold"
+                    ? "text-primary-foreground bg-brand font-semibold shadow-xs"
                     : "text-muted-foreground hover:text-deep hover:bg-mist"
                 }`}
               >
                 <span>More</span>
-                <ChevronDown className="size-3.5" />
+                <ChevronDown
+                  className={`size-3.5 transition-transform duration-200 ${
+                    moreDesktop ? "rotate-180" : ""
+                  }`}
+                />
               </button>
 
               {moreDesktop && (
                 <>
-                  <div
-                    className="fixed inset-0 z-40"
-                    onClick={() => setMoreDesktop(false)}
-                  />
-                  <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-panel border border-hairline shadow-xl p-2 z-50">
-                    {MORE_ITEMS.map((item) => {
+                  <div className="fixed inset-0 z-40" onClick={() => setMoreDesktop(false)} />
+                  <div className="anim-dropdown origin-top-right absolute right-0 mt-2 w-68 rounded-2xl bg-panel border border-hairline shadow-xl p-2 z-50">
+                    {MORE_ITEMS.map((item, idx) => {
                       const Icon = item.icon;
                       return (
                         <Link
                           key={item.to}
                           to={item.to}
                           onClick={() => setMoreDesktop(false)}
-                          className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-mist transition"
+                          style={{ animationDelay: `${idx * 25}ms` }}
+                          className="anim-menu-item menu-btn flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-mist"
                         >
-                          <Icon className="size-4 text-brand shrink-0" />
+                          <span className={`size-8 rounded-lg grid place-items-center shrink-0 ${item.tint}`}>
+                            <Icon className="size-4" />
+                          </span>
                           <div>
                             <p className="text-xs font-semibold text-deep">{item.label}</p>
                             <p className="text-[11px] text-muted-foreground">{item.desc}</p>
@@ -140,7 +250,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => setLocOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-hairline hover:border-brand/40 text-xs font-medium text-deep transition cursor-pointer max-w-[155px] sm:max-w-[220px]"
+              className="menu-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-hairline hover:border-brand/50 text-xs font-semibold text-deep cursor-pointer max-w-[155px] sm:max-w-[220px]"
               title="Change location or calculation method"
             >
               <MapPin className="size-3.5 text-brand shrink-0" />
@@ -152,11 +262,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      {/* Main Route View */}
-      <div className="flex-1">{children}</div>
+      {/* Main Content */}
+      <div key={pathname} className="relative z-10 flex-1 anim-page">
+        {children}
+      </div>
 
       {/* Desktop Footer */}
-      <footer className="hidden lg:block border-t border-hairline mt-12">
+      <footer className="relative z-10 hidden lg:block border-t border-hairline mt-12 bg-panel/60">
         <div className="max-w-6xl mx-auto px-6 py-7 flex items-center justify-between gap-4 text-xs text-muted-foreground">
           <p>
             Shareek (شَرِيك) · Prayer times, Noble Quran, Hisn al-Muslim Duas, Qibla & daily worship.
@@ -175,33 +287,38 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </footer>
 
-      {/* Android-first Bottom Navigation Bar (5 clean tabs) */}
+      {/* Android-first Animated 5-Tab Bottom Navigation Bar */}
       <nav
         aria-label="Primary navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-panel border-t border-hairline px-2 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-panel border-t border-hairline px-2 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
       >
         <div className="grid grid-cols-5 gap-1 max-w-md mx-auto">
           {MOBILE_TABS.map((tab) => {
             const Icon = tab.icon;
-            const active =
-              tab.to === "/" ? pathname === "/" : pathname.startsWith(tab.to);
+            const active = tab.to === "/" ? pathname === "/" : pathname.startsWith(tab.to);
             return (
               <Link
                 key={tab.to}
                 to={tab.to}
                 onClick={() => setMenuOpen(false)}
-                className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition ${
+                className={`menu-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl ${
                   active ? "text-brand" : "text-muted-foreground hover:text-deep"
                 }`}
               >
                 <span
-                  className={`px-3 py-0.5 rounded-full transition ${
-                    active ? "bg-brand/12" : ""
+                  className={`relative px-3.5 py-1 rounded-full transition-all duration-200 ${
+                    active
+                      ? "bg-brand text-primary-foreground shadow-xs scale-105"
+                      : "bg-transparent"
                   }`}
                 >
-                  <Icon className="size-5" strokeWidth={active ? 2.2 : 1.8} />
+                  <Icon className="size-[19px]" strokeWidth={active ? 2.2 : 1.8} />
                 </span>
-                <span className={`text-[11px] leading-none ${active ? "font-semibold" : "font-medium"}`}>
+                <span
+                  className={`text-[11px] leading-none mt-0.5 ${
+                    active ? "font-semibold text-brand" : "font-medium"
+                  }`}
+                >
                   {tab.label}
                 </span>
               </Link>
@@ -211,60 +328,63 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
-            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition cursor-pointer ${
+            className={`menu-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl cursor-pointer ${
               menuOpen || inMore ? "text-brand" : "text-muted-foreground hover:text-deep"
             }`}
           >
             <span
-              className={`px-3 py-0.5 rounded-full transition ${
-                menuOpen || inMore ? "bg-brand/12" : ""
+              className={`px-3.5 py-1 rounded-full transition-all duration-200 ${
+                menuOpen || inMore
+                  ? "bg-brand text-primary-foreground shadow-xs scale-105"
+                  : "bg-transparent"
               }`}
             >
-              <LayoutGrid className="size-5" strokeWidth={menuOpen || inMore ? 2.2 : 1.8} />
+              <LayoutGrid
+                className={`size-[19px] transition-transform duration-200 ${
+                  menuOpen ? "rotate-45" : ""
+                }`}
+                strokeWidth={menuOpen || inMore ? 2.2 : 1.8}
+              />
             </span>
-            <span className={`text-[11px] leading-none ${menuOpen || inMore ? "font-semibold" : "font-medium"}`}>
+            <span
+              className={`text-[11px] leading-none mt-0.5 ${
+                menuOpen || inMore ? "font-semibold text-brand" : "font-medium"
+              }`}
+            >
               Menu
             </span>
           </button>
         </div>
       </nav>
 
-      {/* Mobile Menu Sheet */}
+      {/* Animated Mobile Menu Bottom Sheet */}
       {menuOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex items-end">
           <button
             aria-label="Close menu"
             onClick={() => setMenuOpen(false)}
-            className="absolute inset-0 bg-overlay/45"
+            className="anim-backdrop absolute inset-0 bg-overlay/50"
           />
-          <div className="relative w-full bg-panel border-t border-hairline rounded-t-3xl p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-h-[82vh] overflow-y-auto shadow-2xl">
+          <div className="anim-sheet-up relative w-full bg-panel border-t border-hairline rounded-t-3xl p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-h-[82vh] overflow-y-auto shadow-2xl">
+            <div className="w-10 h-1 rounded-full bg-hairline mx-auto mb-4" />
             <div className="flex items-center justify-between mb-4">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.14em] text-brand font-semibold">
-                  Shareek Menu
+                <p className="text-[11px] uppercase tracking-[0.16em] text-gold font-semibold">
+                  Shareek Sanctuary
                 </p>
-                <p className="text-base font-semibold text-deep font-display">All Tools & Pages</p>
+                <p className="text-lg font-semibold text-deep font-display">All Tools & Pages</p>
               </div>
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
-                className="p-2 rounded-full hover:bg-mist text-muted-foreground"
+                className="menu-btn p-2 rounded-full bg-surface border border-hairline hover:bg-mist text-muted-foreground cursor-pointer"
               >
                 <X className="size-5" />
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              {[
-                { to: "/masjid", label: "Masajid", desc: "Nearby mosques", icon: MapPin },
-                { to: "/pray-first", label: "Pray First", desc: "Adhan & app lock", icon: ShieldCheck },
-                { to: "/blogs", label: "Blogs", desc: "Articles & notes", icon: FileText },
-                { to: "/dhikr", label: "Dhikr", desc: "Tasbih counter", icon: Sparkles },
-                { to: "/tracker", label: "Tracker", desc: "Daily worship", icon: BarChart3 },
-                { to: "/calendar", label: "Timetable", desc: "Monthly PDF/CSV", icon: CalendarDays },
-                { to: "/methodology", label: "Methodology", desc: "Solar angles", icon: Info },
-                { to: "/about", label: "About", desc: "Contact & support", icon: User },
-              ].map((item) => {
+              {MOBILE_MENU_ITEMS.map((item, idx) => {
                 const Icon = item.icon;
                 const active = pathname.startsWith(item.to);
                 return (
@@ -272,13 +392,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                     key={item.to}
                     to={item.to}
                     onClick={() => setMenuOpen(false)}
-                    className={`flex items-center gap-3 p-3.5 rounded-2xl border transition ${
+                    style={{ animationDelay: `${idx * 30}ms` }}
+                    className={`anim-menu-item menu-btn flex items-center gap-3 p-3.5 rounded-2xl border ${
                       active
-                        ? "bg-brand/10 border-brand/30 text-brand"
-                        : "bg-surface border-hairline text-deep hover:bg-mist"
+                        ? "bg-brand/10 border-brand/40 text-brand shadow-xs"
+                        : "bg-surface border-hairline text-deep hover:border-brand/30"
                     }`}
                   >
-                    <div className="size-9 rounded-xl bg-panel border border-hairline grid place-items-center shrink-0 text-brand">
+                    <div className={`size-9 rounded-xl grid place-items-center shrink-0 ${item.tint}`}>
                       <Icon className="size-4" />
                     </div>
                     <div className="min-w-0">

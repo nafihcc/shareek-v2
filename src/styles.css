@@ -50,19 +50,19 @@
 }
 
 :root {
-  --radius: 0.85rem;
+  --radius: 0.9rem;
 
-  /* Warm Alabaster, Charcoal Ink & Deep Slate-Teal — calm, tactile, zero blur overdraw */
-  --brand: #1e4d4f;
-  --brand-soft: #2c6b6e;
-  --gold: #9a6b2f;
-  --surface: #f7f6f2;
-  --mist: #efede7;
-  --deep: #181a1b;
-  --hairline: #e5e2da;
+  /* Madinah Emerald, Parchment Ivory & Antique Brass */
+  --brand: #0e5a4e;
+  --brand-soft: #177566;
+  --gold: #b6832d;
+  --surface: #fbf8f1;
+  --mist: #f3ede0;
+  --deep: #11221f;
+  --hairline: #e7dec9;
   --panel: #ffffff;
-  --overlay: #181a1b;
-  --on-overlay: #faf9f6;
+  --overlay: #0c1917;
+  --on-overlay: #fbf8f1;
 
   --background: var(--surface);
   --foreground: var(--deep);
@@ -75,31 +75,31 @@
   --secondary: var(--mist);
   --secondary-foreground: var(--deep);
   --muted: var(--mist);
-  --muted-foreground: #5c6166;
+  --muted-foreground: #566864;
   --accent: var(--gold);
   --accent-foreground: #ffffff;
   --destructive: #c0392b;
   --destructive-foreground: #ffffff;
   --border: var(--hairline);
-  --input: #dcd8ce;
+  --input: #dcd1b8;
   --ring: var(--brand);
 
-  --dial-fill: conic-gradient(from 0deg, #ede9df, #dce6e6, #ede9df);
-  --dial-shadow: inset 0 0 24px rgba(0, 0, 0, 0.08);
+  --dial-fill: conic-gradient(from 0deg, #f3ede0, #d8eae5, #f3ede0);
+  --dial-shadow: inset 0 0 24px rgba(14, 90, 78, 0.1);
 }
 
 .dark {
   color-scheme: dark;
-  --brand: #5aa6a8;
-  --brand-soft: #438a8c;
-  --gold: #cfa05e;
-  --surface: #0f1113;
-  --mist: #1d2125;
-  --deep: #edeae4;
-  --hairline: #282d33;
-  --panel: #16191c;
-  --overlay: #090b0c;
-  --on-overlay: #f2efe9;
+  --brand: #3cb59e;
+  --brand-soft: #2e9884;
+  --gold: #d9a74a;
+  --surface: #0a1412;
+  --mist: #172724;
+  --deep: #f3ede2;
+  --hairline: #213632;
+  --panel: #111e1c;
+  --overlay: #060c0b;
+  --on-overlay: #f4efe6;
 
   --background: var(--surface);
   --foreground: var(--deep);
@@ -108,21 +108,21 @@
   --popover: var(--panel);
   --popover-foreground: var(--deep);
   --primary: var(--brand);
-  --primary-foreground: #0f1113;
+  --primary-foreground: #091311;
   --secondary: var(--mist);
   --secondary-foreground: var(--deep);
   --muted: var(--mist);
-  --muted-foreground: #9ba1a6;
+  --muted-foreground: #96aba6;
   --accent: var(--gold);
-  --accent-foreground: #0f1113;
+  --accent-foreground: #0a1412;
   --destructive: #e06c60;
-  --destructive-foreground: #0f1113;
+  --destructive-foreground: #0a1412;
   --border: var(--hairline);
-  --input: #2e343b;
+  --input: #27403b;
   --ring: var(--brand);
 
-  --dial-fill: conic-gradient(from 0deg, #1d2226, #1b2a2b, #1d2226);
-  --dial-shadow: inset 0 0 28px rgba(0, 0, 0, 0.35);
+  --dial-fill: conic-gradient(from 0deg, #172724, #14332d, #172724);
+  --dial-shadow: inset 0 0 28px rgba(0, 0, 0, 0.4);
 }
 
 :root:not(.dark) {
@@ -169,15 +169,14 @@
   }
 }
 
-/* Hardware-friendly crisp surfaces with zero backdrop-filter lag on Android WebView */
 @utility glass-panel {
   background-color: var(--panel);
   border: 1px solid var(--hairline);
-  box-shadow: 0 1px 2px rgba(24, 26, 27, 0.04), 0 8px 24px -16px rgba(24, 26, 27, 0.08);
+  box-shadow: 0 2px 6px rgba(17, 34, 31, 0.04), 0 12px 28px -18px rgba(14, 90, 78, 0.14);
 }
 
 .dark .glass-panel {
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
 }
 
 @utility font-arabic {
@@ -191,16 +190,109 @@
 }
 
 @utility quran-page {
-  background-color: #fbf9f4;
+  background: linear-gradient(180deg, #fcfaf3 0%, #f8f3e6 100%);
 }
 
 .dark .quran-page {
-  background-color: #14171a;
+  background: linear-gradient(180deg, #111d1b 0%, #0e1816 100%);
 }
 
 @utility cv-auto {
   content-visibility: auto;
   contain-intrinsic-size: 1px 160px;
+}
+
+/* ── Silky-smooth 60fps GPU-composited Menu & UI Animations ─────────── */
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes backdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes menuItemStagger {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes dropdownPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes pageReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.anim-sheet-up {
+  animation: sheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-backdrop {
+  animation: backdropFade 0.2s ease-out both;
+}
+
+.anim-menu-item {
+  animation: menuItemStagger 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-dropdown {
+  animation: dropdownPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-page {
+  animation: pageReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.menu-btn {
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.menu-btn:active {
+  transform: scale(0.95);
+}
+
+@media (hover: hover) {
+  .menu-btn:hover {
+    transform: translateY(-1px);
+  }
 }
 
 @media print {
