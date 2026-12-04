@@ -97,7 +97,7 @@ public class NativeBridge {
                         if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
                             lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1000L, 0f, listener, Looper.getMainLooper());
                         }
-                    } catch (SecurityException | RuntimeException ignored) {}
+                    } catch (RuntimeException ignored) {}
                 }
             });
         } catch (Throwable ignored) {}
