@@ -106,7 +106,7 @@ function DhikrPage() {
             <div
               className="absolute inset-0 rounded-full transition-all duration-200"
               style={{
-                background: `conic-gradient(#2563eb 0deg, #4f46e5 ${progress * 360}deg, transparent ${progress * 360}deg)`,
+                background: `conic-gradient(#1e3a8a 0deg, #d97706 ${progress * 360}deg, transparent ${progress * 360}deg)`,
               }}
             />
             <div className="relative size-44 rounded-full neu-pill grid place-items-center">

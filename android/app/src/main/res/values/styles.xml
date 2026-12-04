@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#1E3A8A</item>
-        <item name="android:navigationBarColor">#EDF2F8</item>
-        <item name="android:windowBackground">#EDF2F8</item>
+        <item name="android:statusBarColor">#0F172A</item>
+        <item name="android:navigationBarColor">#F8FAFC</item>
+        <item name="android:windowBackground">#F8FAFC</item>
     </style>
 
     <style name="BlockTheme" parent="android:Theme.Material.NoActionBar">
-        <item name="android:statusBarColor">#0B1120</item>
-        <item name="android:navigationBarColor">#0B1120</item>
-        <item name="android:windowBackground">#0B1120</item>
+        <item name="android:statusBarColor">#090F1E</item>
+        <item name="android:navigationBarColor">#090F1E</item>
+        <item name="android:windowBackground">#090F1E</item>
     </style>
 </resources>

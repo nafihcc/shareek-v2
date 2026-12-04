@@ -1,8 +1,8 @@
 import { memo } from "react";
 
 /**
- * Lightweight Neo-Glass ambient backdrop with subtle Islamic geometric star lattice
- * in cool cobalt, indigo, and sky tones (zero animated blur filters for 60fps scroll).
+ * Calm, atmospheric 'deep twilight & warm sand' backdrop:
+ * warm alabaster canvas with faint radial warmth and whisper-quiet geometric lattice.
  */
 export const IslamicPatternBackground = memo(function IslamicPatternBackground() {
   return (
@@ -10,60 +10,58 @@ export const IslamicPatternBackground = memo(function IslamicPatternBackground()
       aria-hidden="true"
       className="fixed inset-0 pointer-events-none overflow-hidden z-0 select-none"
     >
-      {/* Static soft ambient colour mesh */}
+      {/* Subtle canvas gradient from #F8FAFC to #F1F5F9 */}
       <div
-        className="absolute inset-0 opacity-85 dark:opacity-70"
+        className="absolute inset-0 dark:hidden"
         style={{
           background:
-            "radial-gradient(ellipse 65% 50% at 15% 0%, rgba(37, 99, 235, 0.14), transparent 70%), radial-gradient(ellipse 55% 45% at 88% 12%, rgba(99, 102, 241, 0.13), transparent 70%), radial-gradient(ellipse 60% 45% at 50% 95%, rgba(14, 165, 233, 0.10), transparent 70%)",
+            "linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)",
         }}
       />
 
-      {/* Crisp static 8-pointed geometric lattice */}
-      <svg className="w-full h-full opacity-[0.04] dark:opacity-[0.06]" xmlns="http://www.w3.org/2000/svg">
+      {/* Faint soft radial ambient warmth & twilight wash behind major cards */}
+      <div
+        className="absolute inset-0 opacity-90 dark:opacity-65"
+        style={{
+          background:
+            "radial-gradient(ellipse 55% 45% at 18% 22%, rgba(30, 58, 138, 0.055), transparent 72%), radial-gradient(ellipse 50% 45% at 80% 18%, rgba(217, 119, 6, 0.045), transparent 72%), radial-gradient(ellipse 60% 40% at 50% 90%, rgba(15, 23, 42, 0.03), transparent 70%)",
+        }}
+      />
+
+      {/* Whisper-quiet 5% geometric lattice */}
+      <svg className="w-full h-full opacity-[0.03] dark:opacity-[0.045]" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern
             id="islamic-khatim-grid"
-            width="96"
-            height="96"
+            width="104"
+            height="104"
             patternUnits="userSpaceOnUse"
           >
             <path
-              d="M48 0 L62 34 L96 48 L62 62 L48 96 L34 62 L0 48 L34 34 Z"
+              d="M52 0 L67 37 L104 52 L67 67 L52 104 L37 67 L0 52 L37 37 Z"
               fill="none"
               stroke="currentColor"
-              strokeWidth="0.9"
+              strokeWidth="0.75"
+              className="text-deep"
+            />
+            <rect
+              x="26"
+              y="26"
+              width="52"
+              height="52"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="0.6"
               className="text-brand"
             />
-            <rect
-              x="24"
-              y="24"
-              width="48"
-              height="48"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="0.7"
-              className="text-brand-soft"
-            />
-            <rect
-              x="24"
-              y="24"
-              width="48"
-              height="48"
-              transform="rotate(45 48 48)"
+            <circle
+              cx="52"
+              cy="52"
+              r="7"
               fill="none"
               stroke="currentColor"
               strokeWidth="0.7"
               className="text-gold"
-            />
-            <circle
-              cx="48"
-              cy="48"
-              r="7"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="0.8"
-              className="text-brand"
             />
           </pattern>
         </defs>

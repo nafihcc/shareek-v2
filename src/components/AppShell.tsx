@@ -40,42 +40,42 @@ const MORE_ITEMS = [
     label: "Pray First",
     desc: "Adhan & app lock",
     icon: ShieldCheck,
-    tint: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
+    tint: "bg-[#EEF2F6] text-[#1E3A8A] dark:bg-slate-800 dark:text-blue-300",
   },
   {
     to: "/dhikr",
     label: "Dhikr Counter",
     desc: "Daily tasbih tally",
     icon: Sparkles,
-    tint: "bg-violet-500/15 text-violet-600 dark:text-violet-400",
+    tint: "bg-[#FBF2E9] text-[#B45309] dark:bg-amber-950/50 dark:text-amber-300",
   },
   {
     to: "/tracker",
     label: "Worship Tracker",
     desc: "Log salah & Quran",
     icon: BarChart3,
-    tint: "bg-sky-500/15 text-sky-600 dark:text-sky-400",
+    tint: "bg-[#EEF2F6] text-[#475569] dark:bg-slate-800 dark:text-slate-300",
   },
   {
     to: "/calendar",
     label: "Timetable",
     desc: "Monthly PDF & CSV",
     icon: CalendarDays,
-    tint: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400",
+    tint: "bg-[#DBEAFE] text-[#1E3A8A] dark:bg-blue-950/60 dark:text-blue-300",
   },
   {
     to: "/methodology",
     label: "Methodology",
     desc: "Astronomical basis",
     icon: Info,
-    tint: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-400",
+    tint: "bg-[#EEF2F6] text-[#475569] dark:bg-slate-800 dark:text-slate-300",
   },
   {
     to: "/about",
     label: "About",
     desc: "Contact & support",
     icon: User,
-    tint: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+    tint: "bg-[#FBF2E9] text-[#B45309] dark:bg-amber-950/50 dark:text-amber-300",
   },
 ] as const;
 
@@ -85,56 +85,56 @@ const MOBILE_MENU_ITEMS = [
     label: "Masajid",
     desc: "Nearby mosques",
     icon: MapPin,
-    tint: "bg-sky-500/15 text-sky-600 dark:text-sky-400",
+    tint: "bg-[#DBEAFE] text-[#1E3A8A] dark:bg-blue-950/60 dark:text-blue-300",
   },
   {
     to: "/pray-first",
     label: "Pray First",
     desc: "Adhan & app lock",
     icon: ShieldCheck,
-    tint: "bg-blue-600/15 text-blue-600 dark:text-blue-400",
+    tint: "bg-[#EEF2F6] text-[#0F172A] dark:bg-slate-800 dark:text-slate-200",
   },
   {
     to: "/blogs",
     label: "Blogs",
     desc: "Articles & notes",
     icon: FileText,
-    tint: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400",
+    tint: "bg-[#FBF2E9] text-[#B45309] dark:bg-amber-950/50 dark:text-amber-300",
   },
   {
     to: "/dhikr",
     label: "Dhikr",
     desc: "Tasbih counter",
     icon: Sparkles,
-    tint: "bg-violet-500/15 text-violet-600 dark:text-violet-400",
+    tint: "bg-[#FBF2E9] text-[#B45309] dark:bg-amber-950/50 dark:text-amber-300",
   },
   {
     to: "/tracker",
     label: "Tracker",
     desc: "Daily worship",
     icon: BarChart3,
-    tint: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-400",
+    tint: "bg-[#EEF2F6] text-[#475569] dark:bg-slate-800 dark:text-slate-300",
   },
   {
     to: "/calendar",
     label: "Timetable",
     desc: "Monthly PDF/CSV",
     icon: CalendarDays,
-    tint: "bg-purple-500/15 text-purple-600 dark:text-purple-400",
+    tint: "bg-[#DBEAFE] text-[#1E3A8A] dark:bg-blue-950/60 dark:text-blue-300",
   },
   {
     to: "/methodology",
     label: "Methodology",
     desc: "Solar angles",
     icon: Info,
-    tint: "bg-teal-500/15 text-teal-600 dark:text-teal-400",
+    tint: "bg-[#EEF2F6] text-[#475569] dark:bg-slate-800 dark:text-slate-300",
   },
   {
     to: "/about",
     label: "About",
     desc: "Contact & support",
     icon: User,
-    tint: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+    tint: "bg-[#EEF2F6] text-[#0F172A] dark:bg-slate-800 dark:text-slate-200",
   },
 ] as const;
 
@@ -163,18 +163,18 @@ export function AppShell({ children }: { children: ReactNode }) {
       <IslamicPatternBackground />
       <PrayFirstSync />
 
-      {/* Frosted Neo-Glass Header */}
-      <header className="sticky top-0 z-30 bg-panel/85 backdrop-blur-md border-b border-hairline">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+      {/* Deliberate Frosted Header anchored to grid */}
+      <header className="sticky top-0 z-30 bg-panel/80 backdrop-blur-md border-b border-border">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           {/* Brand */}
           <Link to="/" className="flex items-center gap-2.5 shrink-0 menu-btn">
-            <ShareekLogo className="size-9 shrink-0 shadow-sm rounded-[11px]" />
+            <ShareekLogo className="size-9 shrink-0 rounded-[11px]" />
             <div className="flex flex-col">
               <div className="flex items-baseline gap-1.5">
                 <span className="text-lg font-semibold tracking-tight font-display text-deep">
                   Shareek
                 </span>
-                <span className="text-xs font-arabic text-brand font-semibold">شَرِيك</span>
+                <span className="text-xs font-arabic text-gold font-medium">شَرِيك</span>
               </div>
               <span className="hidden sm:block text-[9px] uppercase tracking-[0.2em] text-muted-foreground -mt-0.5">
                 Prayer · Quran · Sunnah
@@ -182,15 +182,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1 p-1 rounded-full neu-inset text-sm font-medium">
+          {/* Desktop Navigation Pill */}
+          <nav className="hidden lg:flex items-center gap-1 p-1 rounded-full neu-pill text-sm font-medium">
             {DESKTOP_PRIMARY.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
                 activeProps={{
-                  className:
-                    "text-white bg-gradient-to-r from-blue-600 to-indigo-600 font-semibold shadow-sm",
+                  className: "text-white bg-[#1E3A8A] dark:bg-blue-500 dark:text-slate-950 font-semibold shadow-xs",
                 }}
                 activeOptions={{ exact: item.to === "/" }}
                 className="menu-btn px-3.5 py-1.5 rounded-full text-muted-foreground hover:text-deep"
@@ -206,7 +205,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={() => setMoreDesktop((v) => !v)}
                 className={`menu-btn inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full cursor-pointer ${
                   MORE_ITEMS.some((m) => pathname.startsWith(m.to))
-                    ? "text-white bg-gradient-to-r from-blue-600 to-indigo-600 font-semibold shadow-sm"
+                    ? "text-white bg-[#1E3A8A] dark:bg-blue-500 dark:text-slate-950 font-semibold shadow-xs"
                     : "text-muted-foreground hover:text-deep"
                 }`}
               >
@@ -255,14 +254,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => setLocOpen(true)}
-              className="menu-btn neu-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-deep cursor-pointer max-w-[155px] sm:max-w-[220px]"
+              className="menu-btn neu-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-deep cursor-pointer max-w-[155px] sm:max-w-[220px]"
               title="Change location or calculation method"
             >
-              <MapPin className="size-3.5 text-brand shrink-0" />
-              <span className="truncate">{location.name}</span>
+              <MapPin className="size-3.5 text-muted-foreground shrink-0" />
+              <span className="truncate">
+                {location.name}
+                {location.region ? `, ${location.region.split(",")[0]}` : ""}
+              </span>
             </button>
-            <NotificationToggle />
             <ThemeToggle />
+            <NotificationToggle />
           </div>
         </div>
       </header>
@@ -273,7 +275,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Desktop Footer */}
-      <footer className="relative z-10 hidden lg:block border-t border-hairline mt-12 bg-panel/60">
+      <footer className="relative z-10 hidden lg:block border-t border-border mt-12">
         <div className="max-w-6xl mx-auto px-6 py-7 flex items-center justify-between gap-4 text-xs text-muted-foreground">
           <p>
             Shareek (شَرِيك) · Prayer times, Noble Quran, Hisn al-Muslim Duas, Qibla & daily worship.
@@ -292,7 +294,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </footer>
 
-      {/* Android-first Floating Neo-Glass Bottom Dock */}
+      {/* Android-first Floating Glass Bottom Dock */}
       <nav
         aria-label="Primary navigation"
         className="lg:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-[max(0.55rem,env(safe-area-inset-bottom))] pt-1 pointer-events-none"
@@ -313,7 +315,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span
                   className={`px-3.5 py-1.5 rounded-full transition-all duration-200 ${
                     active
-                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25 scale-105"
+                      ? "bg-[#1E3A8A] text-white dark:bg-blue-500 dark:text-slate-950 shadow-sm scale-105"
                       : "bg-transparent"
                   }`}
                 >
@@ -340,7 +342,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span
               className={`px-3.5 py-1.5 rounded-full transition-all duration-200 ${
                 menuOpen || inMore
-                  ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25 scale-105"
+                  ? "bg-[#1E3A8A] text-white dark:bg-blue-500 dark:text-slate-950 shadow-sm scale-105"
                   : "bg-transparent"
               }`}
             >
@@ -374,7 +376,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="w-10 h-1 rounded-full bg-border mx-auto mb-4" />
             <div className="flex items-center justify-between mb-4">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.16em] text-brand font-semibold">
+                <p className="text-[11px] uppercase tracking-[0.16em] text-gold font-semibold">
                   Shareek Menu
                 </p>
                 <p className="text-lg font-semibold text-deep font-display">All Tools & Pages</p>
@@ -400,8 +402,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                     style={{ animationDelay: `${idx * 28}ms` }}
                     className={`anim-menu-item menu-btn flex items-center gap-3 p-3.5 rounded-2xl border ${
                       active
-                        ? "bg-brand/12 border-brand/40 text-brand shadow-xs"
-                        : "neu-pill text-deep"
+                        ? "bg-[#DBEAFE]/70 border-[#1E3A8A]/25 text-brand dark:bg-blue-950/60 dark:border-blue-400/30"
+                        : "glass-panel text-deep"
                     }`}
                   >
                     <div className={`size-9 rounded-xl grid place-items-center shrink-0 ${item.tint}`}>
