@@ -122,38 +122,38 @@ public class BlockActivity extends Activity {
         root.setPadding(dp(24), dp(52), dp(24), dp(28));
 
         String[] verse = VERSES[(int) ((System.currentTimeMillis() / 60_000L) % VERSES.length)];
-        TextView title = text("Pray first", 32, Color.parseColor("#EDEAE4"), true);
+        TextView title = text("Pray first", 32, Color.parseColor("#F1F5F9"), true);
         TextView sub = text(
                 timed
                         ? prayer + " time. Apps are paused"
                                 + (end > 0 ? " until " + DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date(end)) : "")
                                 + "."
                         : "It's time for " + prayer + ". Apps stay paused until you've prayed.",
-                15, Color.parseColor("#9BA8A8"), false);
+                15, Color.parseColor("#94A3B8"), false);
         countdown = text(timed ? "" : "حَيَّ عَلَى الصَّلَاة", timed ? 42 : 28,
-                Color.parseColor("#C99C5C"), true);
+                Color.parseColor("#38BDF8"), true);
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER);
         card.setPadding(dp(20), dp(20), dp(20), dp(20));
         GradientDrawable cardBg = new GradientDrawable();
-        cardBg.setColor(Color.parseColor("#182426"));
-        cardBg.setStroke(dp(1), Color.parseColor("#28373A"));
-        cardBg.setCornerRadius(dp(20));
+        cardBg.setColor(Color.parseColor("#131C31"));
+        cardBg.setStroke(dp(1), Color.parseColor("#273552"));
+        cardBg.setCornerRadius(dp(22));
         card.setBackground(cardBg);
-        TextView arabic = text(verse[0], 23, Color.parseColor("#EDEAE4"), false);
+        TextView arabic = text(verse[0], 23, Color.parseColor("#F8FAFC"), false);
         arabic.setLineSpacing(0f, 1.3f);
         card.addView(arabic);
-        card.addView(text(verse[1], 14, Color.parseColor("#B8C4C4"), false), gap(10));
-        card.addView(text(verse[2], 12, Color.parseColor("#879696"), false), gap(6));
+        card.addView(text(verse[1], 14, Color.parseColor("#CBD5E1"), false), gap(10));
+        card.addView(text(verse[2], 12, Color.parseColor("#7DD3FC"), false), gap(6));
 
         root.addView(title);
         root.addView(sub, gap(10));
         root.addView(countdown, gap(14));
         root.addView(card, gap(18));
 
-        Button prayed = pill("I've prayed", Color.parseColor("#1E4D4F"), Color.WHITE, 54);
+        Button prayed = pill("I've prayed", Color.parseColor("#2563EB"), Color.WHITE, 54);
         prayed.setTypeface(Typeface.DEFAULT_BOLD);
         prayed.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -165,7 +165,7 @@ public class BlockActivity extends Activity {
         });
         root.addView(prayed, gap(22));
 
-        Button open = pill("Open Shareek", Color.parseColor("#1B2325"), Color.parseColor("#D5E2DD"), 48);
+        Button open = pill("Open Shareek", Color.parseColor("#1E293B"), Color.parseColor("#E2E8F0"), 48);
         open.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -178,7 +178,7 @@ public class BlockActivity extends Activity {
         root.addView(open);
 
         if (!cfg.strict) {
-            emergency = pill("", Color.TRANSPARENT, Color.parseColor("#8FA8A0"), 44);
+            emergency = pill("", Color.TRANSPARENT, Color.parseColor("#94A3B8"), 44);
             emergency.setTextSize(13);
             emergency.setEnabled(false);
             emergency.setOnClickListener(new View.OnClickListener() {
@@ -194,7 +194,7 @@ public class BlockActivity extends Activity {
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(Color.parseColor("#111819"));
+        scroll.setBackgroundColor(Color.parseColor("#0B1120"));
         scroll.addView(root);
         setContentView(scroll);
     }

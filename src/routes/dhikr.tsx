@@ -100,16 +100,16 @@ function DhikrPage() {
             type="button"
             onClick={() => bump(1)}
             aria-label={`Count ${active.translit}`}
-            className="mt-7 relative size-56 rounded-full grid place-items-center select-none cursor-pointer active:scale-[0.97] transition-transform"
+            className="mt-7 relative size-56 rounded-full grid place-items-center select-none cursor-pointer active:scale-[0.96] transition-transform"
           >
-            <div className="absolute inset-0 rounded-full bg-mist border border-hairline" />
+            <div className="absolute inset-0 rounded-full neu-inset" />
             <div
               className="absolute inset-0 rounded-full transition-all duration-200"
               style={{
-                background: `conic-gradient(var(--brand) 0deg, var(--brand) ${progress * 360}deg, transparent ${progress * 360}deg)`,
+                background: `conic-gradient(#2563eb 0deg, #4f46e5 ${progress * 360}deg, transparent ${progress * 360}deg)`,
               }}
             />
-            <div className="relative size-44 rounded-full bg-panel border border-hairline grid place-items-center shadow-xs">
+            <div className="relative size-44 rounded-full neu-pill grid place-items-center">
               <div className="text-center">
                 <p className="text-6xl font-semibold text-deep font-display tabular-nums tracking-tight">
                   {count}

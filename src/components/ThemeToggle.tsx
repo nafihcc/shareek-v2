@@ -36,9 +36,9 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="size-9 rounded-full border border-hairline bg-panel grid place-items-center text-deep hover:bg-mist transition cursor-pointer shrink-0"
+      className="menu-btn neu-pill size-9 rounded-full grid place-items-center text-deep cursor-pointer shrink-0"
     >
-      {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+      {dark ? <Sun className="size-4 text-sky-400" /> : <Moon className="size-4 text-indigo-600" />}
     </button>
   );
 }

@@ -1,9 +1,8 @@
 import { memo } from "react";
 
 /**
- * Lightweight, zero-lag Islamic geometric background.
- * Uses a static SVG pattern fill (no heavy CSS blur filters or infinite JS/DOM animations)
- * so scrolling stays locked at 60-120fps on Android WebView.
+ * Lightweight Neo-Glass ambient backdrop with subtle Islamic geometric star lattice
+ * in cool cobalt, indigo, and sky tones (zero animated blur filters for 60fps scroll).
  */
 export const IslamicPatternBackground = memo(function IslamicPatternBackground() {
   return (
@@ -11,17 +10,17 @@ export const IslamicPatternBackground = memo(function IslamicPatternBackground()
       aria-hidden="true"
       className="fixed inset-0 pointer-events-none overflow-hidden z-0 select-none"
     >
-      {/* Subtle top courtyard radial light */}
+      {/* Static soft ambient colour mesh */}
       <div
-        className="absolute inset-x-0 top-0 h-[420px] opacity-60 dark:opacity-35"
+        className="absolute inset-0 opacity-85 dark:opacity-70"
         style={{
           background:
-            "radial-gradient(ellipse 80% 60% at 50% -10%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 70%), radial-gradient(ellipse 50% 45% at 88% 8%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 70%)",
+            "radial-gradient(ellipse 65% 50% at 15% 0%, rgba(37, 99, 235, 0.14), transparent 70%), radial-gradient(ellipse 55% 45% at 88% 12%, rgba(99, 102, 241, 0.13), transparent 70%), radial-gradient(ellipse 60% 45% at 50% 95%, rgba(14, 165, 233, 0.10), transparent 70%)",
         }}
       />
 
-      {/* Crisp static 8-pointed Andalusian star lattice */}
-      <svg className="w-full h-full opacity-[0.045] dark:opacity-[0.06]" xmlns="http://www.w3.org/2000/svg">
+      {/* Crisp static 8-pointed geometric lattice */}
+      <svg className="w-full h-full opacity-[0.04] dark:opacity-[0.06]" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern
             id="islamic-khatim-grid"
@@ -29,7 +28,6 @@ export const IslamicPatternBackground = memo(function IslamicPatternBackground()
             height="96"
             patternUnits="userSpaceOnUse"
           >
-            {/* Outer octagon / lattice */}
             <path
               d="M48 0 L62 34 L96 48 L62 62 L48 96 L34 62 L0 48 L34 34 Z"
               fill="none"
@@ -37,7 +35,6 @@ export const IslamicPatternBackground = memo(function IslamicPatternBackground()
               strokeWidth="0.9"
               className="text-brand"
             />
-            {/* Interlocking rotated square */}
             <rect
               x="24"
               y="24"
@@ -46,7 +43,7 @@ export const IslamicPatternBackground = memo(function IslamicPatternBackground()
               fill="none"
               stroke="currentColor"
               strokeWidth="0.7"
-              className="text-gold"
+              className="text-brand-soft"
             />
             <rect
               x="24"
@@ -59,7 +56,6 @@ export const IslamicPatternBackground = memo(function IslamicPatternBackground()
               strokeWidth="0.7"
               className="text-gold"
             />
-            {/* Center medallion */}
             <circle
               cx="48"
               cy="48"

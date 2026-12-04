@@ -50,79 +50,101 @@
 }
 
 :root {
-  --radius: 0.9rem;
+  --radius: 1rem;
 
-  /* Madinah Emerald, Parchment Ivory & Antique Brass */
-  --brand: #0e5a4e;
-  --brand-soft: #177566;
-  --gold: #b6832d;
-  --surface: #fbf8f1;
-  --mist: #f3ede0;
-  --deep: #11221f;
-  --hairline: #e7dec9;
-  --panel: #ffffff;
-  --overlay: #0c1917;
-  --on-overlay: #fbf8f1;
+  /* Modern Neo-Glassmorphism: Cool Ice Porcelain, Cobalt Blue, Indigo & Vibrant Sky */
+  --brand: #2563eb;
+  --brand-soft: #4f46e5;
+  --gold: #0284c7;
+  --surface: #edf2f8;
+  --mist: #e3eaf4;
+  --deep: #0f172a;
+  --hairline: rgba(255, 255, 255, 0.85);
+  --panel: rgba(255, 255, 255, 0.78);
+  --overlay: #091124;
+  --on-overlay: #f8fafc;
 
   --background: var(--surface);
   --foreground: var(--deep);
   --card: var(--panel);
   --card-foreground: var(--deep);
-  --popover: var(--panel);
+  --popover: #f7faff;
   --popover-foreground: var(--deep);
   --primary: var(--brand);
   --primary-foreground: #ffffff;
   --secondary: var(--mist);
   --secondary-foreground: var(--deep);
   --muted: var(--mist);
-  --muted-foreground: #566864;
+  --muted-foreground: #475569;
   --accent: var(--gold);
   --accent-foreground: #ffffff;
-  --destructive: #c0392b;
+  --destructive: #e11d48;
   --destructive-foreground: #ffffff;
-  --border: var(--hairline);
-  --input: #dcd1b8;
+  --border: rgba(148, 163, 184, 0.28);
+  --input: rgba(148, 163, 184, 0.35);
   --ring: var(--brand);
 
-  --dial-fill: conic-gradient(from 0deg, #f3ede0, #d8eae5, #f3ede0);
-  --dial-shadow: inset 0 0 24px rgba(14, 90, 78, 0.1);
+  --neu-shadow:
+    8px 10px 22px rgba(148, 163, 184, 0.28),
+    -6px -6px 18px rgba(255, 255, 255, 0.92),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --neu-inset:
+    inset 3px 3px 7px rgba(148, 163, 184, 0.26),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.9);
+  --neu-btn:
+    4px 5px 12px rgba(148, 163, 184, 0.28),
+    -3px -3px 10px rgba(255, 255, 255, 0.92);
+
+  --dial-fill: conic-gradient(from 0deg, #e2e8f0, #dbeafe, #e0e7ff, #e2e8f0);
+  --dial-shadow: inset 0 0 24px rgba(37, 99, 235, 0.12);
 }
 
 .dark {
   color-scheme: dark;
-  --brand: #3cb59e;
-  --brand-soft: #2e9884;
-  --gold: #d9a74a;
-  --surface: #0a1412;
-  --mist: #172724;
-  --deep: #f3ede2;
-  --hairline: #213632;
-  --panel: #111e1c;
-  --overlay: #060c0b;
-  --on-overlay: #f4efe6;
+  --brand: #60a5fa;
+  --brand-soft: #818cf8;
+  --gold: #38bdf8;
+  --surface: #0b1120;
+  --mist: #162036;
+  --deep: #f1f5f9;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --panel: rgba(20, 30, 52, 0.84);
+  --overlay: #040812;
+  --on-overlay: #f8fafc;
 
   --background: var(--surface);
   --foreground: var(--deep);
   --card: var(--panel);
   --card-foreground: var(--deep);
-  --popover: var(--panel);
+  --popover: #152038;
   --popover-foreground: var(--deep);
   --primary: var(--brand);
-  --primary-foreground: #091311;
+  --primary-foreground: #091124;
   --secondary: var(--mist);
   --secondary-foreground: var(--deep);
   --muted: var(--mist);
-  --muted-foreground: #96aba6;
+  --muted-foreground: #94a3b8;
   --accent: var(--gold);
-  --accent-foreground: #0a1412;
-  --destructive: #e06c60;
-  --destructive-foreground: #0a1412;
-  --border: var(--hairline);
-  --input: #27403b;
+  --accent-foreground: #091124;
+  --destructive: #fb7185;
+  --destructive-foreground: #091124;
+  --border: rgba(255, 255, 255, 0.09);
+  --input: rgba(255, 255, 255, 0.14);
   --ring: var(--brand);
 
-  --dial-fill: conic-gradient(from 0deg, #172724, #14332d, #172724);
-  --dial-shadow: inset 0 0 28px rgba(0, 0, 0, 0.4);
+  --neu-shadow:
+    10px 12px 26px rgba(2, 6, 23, 0.65),
+    -4px -4px 14px rgba(51, 65, 85, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --neu-inset:
+    inset 3px 3px 8px rgba(2, 6, 23, 0.65),
+    inset -2px -2px 6px rgba(51, 65, 85, 0.2);
+  --neu-btn:
+    4px 5px 12px rgba(2, 6, 23, 0.55),
+    -2px -2px 8px rgba(51, 65, 85, 0.22);
+
+  --dial-fill: conic-gradient(from 0deg, #162036, #1e293b, #172554, #162036);
+  --dial-shadow: inset 0 0 28px rgba(0, 0, 0, 0.45);
 }
 
 :root:not(.dark) {
@@ -169,14 +191,24 @@
   }
 }
 
+/* Neo-Glassmorphism surface: frosted translucency + crisp specular highlight + soft neumorphic depth */
 @utility glass-panel {
   background-color: var(--panel);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--hairline);
-  box-shadow: 0 2px 6px rgba(17, 34, 31, 0.04), 0 12px 28px -18px rgba(14, 90, 78, 0.14);
+  box-shadow: var(--neu-shadow);
 }
 
-.dark .glass-panel {
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+@utility neu-inset {
+  background-color: var(--mist);
+  box-shadow: var(--neu-inset);
+}
+
+@utility neu-pill {
+  background-color: var(--panel);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--neu-btn);
 }
 
 @utility font-arabic {
@@ -190,11 +222,11 @@
 }
 
 @utility quran-page {
-  background: linear-gradient(180deg, #fcfaf3 0%, #f8f3e6 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(241, 245, 252, 0.94) 100%);
 }
 
 .dark .quran-page {
-  background: linear-gradient(180deg, #111d1b 0%, #0e1816 100%);
+  background: linear-gradient(180deg, rgba(19, 28, 49, 0.94) 0%, rgba(13, 20, 38, 0.96) 100%);
 }
 
 @utility cv-auto {
@@ -226,7 +258,7 @@
 @keyframes menuItemStagger {
   from {
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.96);
+    transform: translate3d(0, 12px, 0) scale(0.95);
   }
   to {
     opacity: 1;
@@ -273,7 +305,7 @@
 }
 
 .anim-page {
-  animation: pageReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: pageReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .menu-btn {
@@ -291,7 +323,7 @@
 
 @media (hover: hover) {
   .menu-btn:hover {
-    transform: translateY(-1px);
+    transform: translateY(-1.5px);
   }
 }
 
@@ -311,6 +343,7 @@
   }
   .glass-panel {
     background: transparent !important;
+    backdrop-filter: none !important;
     border: 1px solid #ddd !important;
     box-shadow: none !important;
   }

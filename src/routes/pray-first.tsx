@@ -185,7 +185,13 @@ function PrayFirstPage() {
   return (
     <main className="mx-auto max-w-3xl space-y-4 px-4 pb-16 pt-5 sm:px-6">
       {/* Hero */}
-      <section className="rounded-3xl bg-brand p-6 text-primary-foreground shadow-sm">
+      <section
+        className="rounded-[28px] p-6 text-white shadow-xl border border-white/20"
+        style={{
+          background: "linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #4f46e5 100%)",
+          boxShadow: "0 18px 36px -14px rgba(37, 99, 235, 0.42)",
+        }}
+      >
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="font-arabic text-lg opacity-85" dir="rtl" lang="ar">

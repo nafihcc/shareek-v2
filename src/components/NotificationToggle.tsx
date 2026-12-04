@@ -115,8 +115,8 @@ export function NotificationToggle() {
       onClick={toggleNotify}
       aria-label={notify ? "Turn off prayer alerts" : "Turn on prayer alerts"}
       title={notify ? "Prayer alerts on" : "Turn on prayer alerts"}
-      className={`size-9 rounded-full border border-hairline bg-panel grid place-items-center transition cursor-pointer shrink-0 ${
-        notify ? "text-brand border-brand/40" : "text-muted-foreground hover:text-deep hover:bg-mist"
+      className={`menu-btn neu-pill size-9 rounded-full grid place-items-center cursor-pointer shrink-0 ${
+        notify ? "text-brand border-brand/40" : "text-muted-foreground hover:text-deep"
       }`}
     >
       {notify ? <Bell className="size-4" /> : <BellOff className="size-4" />}

@@ -43,13 +43,37 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const PRAYER_META: Record<PrayerKey, { icon: typeof Sun; arabic: string }> = {
-  fajr: { icon: Moon, arabic: "الفجر" },
-  sunrise: { icon: Sunrise, arabic: "الشروق" },
-  dhuhr: { icon: Sun, arabic: "الظهر" },
-  asr: { icon: Clock, arabic: "العصر" },
-  maghrib: { icon: Sunset, arabic: "المغرب" },
-  isha: { icon: Moon, arabic: "العشاء" },
+const PRAYER_META: Record<PrayerKey, { icon: typeof Sun; arabic: string; tint: string }> = {
+  fajr: {
+    icon: Moon,
+    arabic: "الفجر",
+    tint: "bg-indigo-500/12 text-indigo-600 dark:text-indigo-400",
+  },
+  sunrise: {
+    icon: Sunrise,
+    arabic: "الشروق",
+    tint: "bg-sky-500/12 text-sky-600 dark:text-sky-400",
+  },
+  dhuhr: {
+    icon: Sun,
+    arabic: "الظهر",
+    tint: "bg-amber-500/12 text-amber-600 dark:text-amber-400",
+  },
+  asr: {
+    icon: Clock,
+    arabic: "العصر",
+    tint: "bg-cyan-500/12 text-cyan-600 dark:text-cyan-400",
+  },
+  maghrib: {
+    icon: Sunset,
+    arabic: "المغرب",
+    tint: "bg-rose-500/12 text-rose-600 dark:text-rose-400",
+  },
+  isha: {
+    icon: Moon,
+    arabic: "العشاء",
+    tint: "bg-violet-500/12 text-violet-600 dark:text-violet-400",
+  },
 };
 
 const HOUR12_KEY = "shareek.hour12";
@@ -87,8 +111,8 @@ function Home() {
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-block size-2 rounded-full bg-gold" />
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">
+            <span className="inline-block size-2 rounded-full bg-brand" />
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">
               {hijri || "Today"}
             </p>
           </div>
@@ -118,11 +142,11 @@ function Home() {
           <button
             type="button"
             onClick={toggleHour12}
-            className="menu-btn px-3 py-1.5 rounded-full bg-panel border border-hairline text-xs font-semibold text-deep hover:border-brand/40 cursor-pointer"
+            className="menu-btn neu-pill px-3.5 py-1.5 rounded-full text-xs font-semibold text-deep cursor-pointer"
           >
             {hour12 ? "12-hour" : "24-hour"}
           </button>
-          <span className="px-3 py-1.5 rounded-full bg-panel border border-hairline text-xs font-mono text-muted-foreground">
+          <span className="neu-inset px-3.5 py-1.5 rounded-full text-xs font-mono text-muted-foreground">
             {Math.round(location.elevation)} m
           </span>
         </div>
@@ -130,19 +154,20 @@ function Home() {
 
       {/* Primary Layout */}
       <section className="grid lg:grid-cols-12 gap-5">
-        {/* Left: Sacred Mihrab Hero Card + Quick Tools */}
+        {/* Left: Royal Cobalt-Indigo Neo-Glass Hero Card + Quick Tools */}
         <div className="lg:col-span-5 flex flex-col gap-4">
           <div
-            className="relative overflow-hidden rounded-3xl p-6 sm:p-7 text-white shadow-lg border border-gold/25"
+            className="relative overflow-hidden rounded-[28px] p-6 sm:p-7 text-white shadow-xl border border-white/25"
             style={{
-              background: "linear-gradient(145deg, #0b463d 0%, #0e5a4e 55%, #146c5d 100%)",
+              background: "linear-gradient(135deg, #1e3a8a 0%, #2563eb 52%, #4f46e5 100%)",
+              boxShadow: "0 18px 38px -14px rgba(37, 99, 235, 0.45)",
             }}
           >
-            {/* Subtle Islamic Mihrab & Khatim Ornament Watermark */}
+            {/* Subtle Geometric Star & Arch Watermark */}
             <svg
               aria-hidden="true"
               viewBox="0 0 220 220"
-              className="pointer-events-none absolute -right-10 -top-10 size-52 opacity-[0.12] text-[#f3d89b]"
+              className="pointer-events-none absolute -right-10 -top-10 size-52 opacity-[0.15] text-sky-200"
             >
               <circle cx="110" cy="110" r="95" fill="none" stroke="currentColor" strokeWidth="1.2" />
               <rect
@@ -173,10 +198,10 @@ function Home() {
             </svg>
 
             <div className="relative z-10 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/12 text-[11px] uppercase tracking-[0.14em] font-semibold text-[#f3d89b]">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] uppercase tracking-[0.14em] font-semibold text-sky-100">
                 Next Prayer
               </span>
-              <span className="font-arabic text-base text-[#f3d89b]/90" dir="rtl">
+              <span className="font-arabic text-base text-sky-100/90" dir="rtl">
                 أَقِمِ الصَّلَاةَ
               </span>
             </div>
@@ -186,7 +211,7 @@ function Home() {
                 <p className="text-4xl sm:text-5xl font-semibold font-display tracking-tight">
                   {next ? PRAYER_LABELS[next.key] : "—"}
                 </p>
-                <p className="mt-1.5 text-sm text-white/85 tabular-nums">
+                <p className="mt-1.5 text-sm text-sky-100 tabular-nums">
                   {next ? (
                     <CountdownText targetAtMs={next.at.getTime()} prefix="Begins in " />
                   ) : (
@@ -195,11 +220,11 @@ function Home() {
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-3xl sm:text-4xl font-semibold font-display tabular-nums text-[#f6dfb0]">
+                <p className="text-3xl sm:text-4xl font-semibold font-display tabular-nums text-white">
                   {next ? formatTime(next.at, hour12, location.timezone) : "--:--"}
                 </p>
                 {location.timezone && (
-                  <p className="text-[11px] font-mono text-white/65 mt-0.5">
+                  <p className="text-[11px] font-mono text-sky-100/75 mt-0.5">
                     {location.timezone.split("/").pop()?.replace(/_/g, " ")}
                   </p>
                 )}
@@ -211,20 +236,17 @@ function Home() {
                 className="h-full rounded-full transition-all duration-500"
                 style={{
                   width: `${Math.round((next?.progress ?? 0) * 100)}%`,
-                  background: "linear-gradient(90deg, #e7c67e 0%, #ffffff 100%)",
+                  background: "linear-gradient(90deg, #38bdf8 0%, #ffffff 100%)",
                 }}
               />
             </div>
 
-            <div className="relative z-10 mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between text-xs text-white/80">
+            <div className="relative z-10 mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between text-xs text-sky-100/85">
               <span>
                 Fajr {settings.fajrAngle}° · Isha {settings.ishaAngle}° · Maghrib +
                 {settings.maghribLagMinutes}m
               </span>
-              <Link
-                to="/methodology"
-                className="font-semibold text-[#f3d89b] hover:underline"
-              >
+              <Link to="/methodology" className="font-semibold text-white hover:underline">
                 Method →
               </Link>
             </div>
@@ -233,10 +255,10 @@ function Home() {
           {/* Qibla Card */}
           <Link
             to="/qibla"
-            className="menu-btn glass-panel rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 hover:border-brand/45"
+            className="menu-btn glass-panel rounded-[22px] p-4 sm:p-5 flex items-center justify-between gap-4"
           >
             <div className="flex items-center gap-3.5">
-              <div className="size-11 rounded-2xl bg-gold/15 text-gold grid place-items-center shrink-0">
+              <div className="size-11 rounded-2xl neu-inset text-sky-600 dark:text-sky-400 grid place-items-center shrink-0">
                 <Compass className="size-5" />
               </div>
               <div>
@@ -252,10 +274,10 @@ function Home() {
           {/* Pray First Card */}
           <Link
             to="/pray-first"
-            className="menu-btn glass-panel rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 hover:border-brand/45"
+            className="menu-btn glass-panel rounded-[22px] p-4 sm:p-5 flex items-center justify-between gap-4"
           >
             <div className="flex items-center gap-3.5">
-              <div className="size-11 rounded-2xl bg-brand/12 text-brand grid place-items-center shrink-0">
+              <div className="size-11 rounded-2xl neu-inset text-indigo-600 dark:text-indigo-400 grid place-items-center shrink-0">
                 <ShieldCheck className="size-5" />
               </div>
               <div>
@@ -271,47 +293,40 @@ function Home() {
 
         {/* Right: Today's Prayer Schedule */}
         <div className="lg:col-span-7">
-          <div className="glass-panel rounded-3xl overflow-hidden">
-            <div className="px-5 sm:px-6 py-4 border-b border-hairline flex items-center justify-between bg-surface/65">
+          <div className="glass-panel rounded-[28px] overflow-hidden">
+            <div className="px-5 sm:px-6 py-4 border-b border-hairline flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="size-4 text-gold" />
+                <Sparkles className="size-4 text-brand" />
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-deep">
                   Today&apos;s Prayer Times
                 </p>
               </div>
               <Link
                 to="/calendar"
-                className="menu-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand/10 text-xs font-semibold text-brand hover:bg-brand hover:text-primary-foreground"
+                className="menu-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand/12 text-xs font-semibold text-brand hover:bg-brand hover:text-white"
               >
                 <CalendarDays className="size-3.5" />
                 <span>Monthly Timetable</span>
               </Link>
             </div>
 
-            <div className="divide-y divide-hairline">
+            <div className="divide-y divide-border">
               {PRAYER_ORDER.map((key) => {
                 const meta = PRAYER_META[key];
                 const Icon = meta.icon;
                 const isNext = next?.key === key;
-                const isMaghrib = key === "maghrib";
                 return (
                   <div
                     key={key}
                     className={`px-5 sm:px-6 py-3.5 sm:py-4 flex items-center gap-3.5 transition-colors ${
-                      isNext
-                        ? "bg-brand/[0.08]"
-                        : isMaghrib
-                          ? "bg-gold/[0.04]"
-                          : ""
+                      isNext ? "bg-brand/[0.08]" : ""
                     }`}
                   >
                     <div
                       className={`size-10 rounded-2xl grid place-items-center shrink-0 ${
                         isNext
-                          ? "bg-brand text-primary-foreground shadow-xs"
-                          : isMaghrib
-                            ? "bg-gold/15 text-gold"
-                            : "bg-mist text-brand"
+                          ? "bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20"
+                          : meta.tint
                       }`}
                     >
                       <Icon className="size-4" />
@@ -325,7 +340,7 @@ function Home() {
                           {meta.arabic}
                         </span>
                         {isNext && (
-                          <span className="text-[10px] font-semibold uppercase tracking-wider bg-gold/18 text-gold px-2 py-0.5 rounded-full">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider bg-brand/15 text-brand px-2 py-0.5 rounded-full">
                             Next
                           </span>
                         )}
@@ -355,38 +370,38 @@ function Home() {
           <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             Explore Shareek
           </h2>
-          <span className="text-xs font-arabic text-gold">القرآن والأذكار</span>
+          <span className="text-xs font-arabic text-brand">القرآن والأذكار</span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
           {[
             {
               to: "/quran",
               title: "Noble Quran",
               sub: "604 Mushaf pages & audio",
               icon: BookOpen,
-              tint: "bg-brand/12 text-brand",
+              tint: "bg-blue-500/14 text-blue-600 dark:text-blue-400",
             },
             {
               to: "/duas",
               title: "Adhkar & Duas",
               sub: "Categorized Hisn al-Muslim",
               icon: HandHeart,
-              tint: "bg-gold/15 text-gold",
+              tint: "bg-violet-500/14 text-violet-600 dark:text-violet-400",
             },
             {
               to: "/masjid",
               title: "Masajid Nearby",
               sub: "Find local mosques",
               icon: MapPin,
-              tint: "bg-sky-600/12 text-sky-700 dark:text-sky-400",
+              tint: "bg-sky-500/14 text-sky-600 dark:text-sky-400",
             },
             {
               to: "/blogs",
               title: "Articles & Blogs",
               sub: "Reflections & updates",
               icon: FileText,
-              tint: "bg-amber-600/12 text-amber-700 dark:text-amber-400",
+              tint: "bg-indigo-500/14 text-indigo-600 dark:text-indigo-400",
             },
           ].map((card) => {
             const Icon = card.icon;
@@ -394,7 +409,7 @@ function Home() {
               <Link
                 key={card.to}
                 to={card.to}
-                className="menu-btn glass-panel rounded-2xl p-4 sm:p-5 hover:border-brand/45 flex flex-col gap-3"
+                className="menu-btn glass-panel rounded-[22px] p-4 sm:p-5 flex flex-col gap-3"
               >
                 <div className={`size-10 rounded-xl grid place-items-center ${card.tint}`}>
                   <Icon className="size-5" />
