@@ -1,9 +1,5 @@
 /**
  * Bridge to the Shareek Android app.
- *
- * The APK (see /android) hosts this site in a WebView and exposes a
- * `ShareekNative` object. In an ordinary browser that object does not exist,
- * so every helper here degrades to a harmless no-op.
  */
 
 export interface InstalledApp {
@@ -22,6 +18,7 @@ export interface NativeLocationFix {
   latitude: number;
   longitude: number;
   altitude?: number | null;
+  accuracy?: number | null;
 }
 
 interface NativeBridge {
@@ -29,6 +26,7 @@ interface NativeBridge {
   getAppIcon(pkg: string): string;
   getStatus(): string;
   getLastKnownLocation?: () => string;
+  requestFreshLocation?: () => void;
   saveConfig(json: string): void;
   saveSchedule(json: string): void;
   openAccessibilitySettings(): void;
@@ -66,6 +64,10 @@ function parse<T>(raw: string | undefined, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+export function nativeRequestFreshLocation(): void {
+  safe((b) => b.requestFreshLocation?.(), undefined);
 }
 
 export function getNativeLocation(): NativeLocationFix | null {

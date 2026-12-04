@@ -12,8 +12,7 @@ import {
   Search,
 } from "lucide-react";
 import { useLocationSettings } from "@/context/location";
-import { detectLocationByIp } from "@/lib/geo";
-import { getNativeLocation } from "@/lib/native";
+import { getNativeLocation, nativeRequestFreshLocation } from "@/lib/native";
 import {
   VERIFIED_MASJIDS,
   calculateBearing,
@@ -55,6 +54,7 @@ function MasjidPage() {
   const requestDeviceGPS = async () => {
     setErrorNote(null);
     setLoading(true);
+    nativeRequestFreshLocation();
     const nativeLoc = getNativeLocation();
 
     const tryPos = (high: boolean, timeout: number) =>
@@ -62,14 +62,14 @@ function MasjidPage() {
         navigator.geolocation.getCurrentPosition(resolve, reject, {
           enableHighAccuracy: high,
           timeout,
-          maximumAge: high ? 60000 : 180000,
+          maximumAge: 0,
         });
       });
 
     try {
       if (typeof navigator !== "undefined" && navigator.geolocation) {
         try {
-          const p = await tryPos(true, 6000);
+          const p = await tryPos(true, 12000);
           setUserCoords({ lat: p.coords.latitude, lng: p.coords.longitude });
           setGpsActive(true);
           return;
@@ -91,15 +91,7 @@ function MasjidPage() {
         return;
       }
 
-      const ipPlace = await detectLocationByIp();
-      if (ipPlace) {
-        setUserCoords({ lat: ipPlace.latitude, lng: ipPlace.longitude });
-        setGpsActive(true);
-        setErrorNote("GPS unavailable; showing masajid near your network location.");
-        return;
-      }
-
-      setErrorNote("Could not acquire GPS fix. Showing results for your saved city.");
+      setErrorNote("Could not acquire GPS fix. Showing masajid near your saved city.");
       setLoading(false);
     } catch {
       setErrorNote("Could not acquire GPS fix.");

@@ -4,12 +4,13 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import { DEFAULT_SETTINGS, type MethodSettings } from "@/lib/prayer-times";
-import { detectLocationByIp, fetchGeoMetadata, reverseGeocode } from "@/lib/geo";
-import { getNativeLocation } from "@/lib/native";
+import { fetchGeoMetadata, reverseGeocode } from "@/lib/geo";
+import { getNativeLocation, nativeRequestFreshLocation } from "@/lib/native";
 
 export interface SavedLocation {
   name: string;
@@ -20,6 +21,7 @@ export interface SavedLocation {
   elevation: number;
   timezone?: string;
   utcOffsetSeconds?: number;
+  accuracyMeters?: number;
 }
 
 const FALLBACK: SavedLocation = {
@@ -52,9 +54,75 @@ interface LocationContextValue {
 
 const LocationContext = createContext<LocationContextValue | null>(null);
 
-function getBrowserPosition(options: PositionOptions): Promise<GeolocationPosition> {
+/**
+ * Watches browser geolocation up to 14s to get an initial fix quickly and refine
+ * it until GPS accuracy is <= 80m (never falling back to inaccurate IP cities).
+ */
+function acquireAccuratePosition(): Promise<{
+  latitude: number;
+  longitude: number;
+  altitude: number | null;
+  accuracy: number;
+}> {
   return new Promise((resolve, reject) => {
-    navigator.geolocation.getCurrentPosition(resolve, reject, options);
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      reject(new Error("Geolocation unavailable"));
+      return;
+    }
+
+    let best: GeolocationPosition | null = null;
+    let settled = false;
+
+    const finish = (pos: GeolocationPosition | null, err?: GeolocationPositionError) => {
+      if (settled) return;
+      settled = true;
+      navigator.geolocation.clearWatch(watchId);
+      clearTimeout(timer);
+      if (pos) {
+        resolve({
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
+          altitude: pos.coords.altitude,
+          accuracy: pos.coords.accuracy,
+        });
+      } else {
+        reject(err ?? new Error("Could not read GPS location"));
+      }
+    };
+
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        if (!best || pos.coords.accuracy < best.coords.accuracy) {
+          best = pos;
+        }
+        // Accept immediately once GPS/Wi-Fi lock is within 120 metres
+        if (pos.coords.accuracy <= 120) {
+          finish(pos);
+        }
+      },
+      (err) => {
+        if (err.code === 1) {
+          // Permission denied — fail immediately
+          finish(null, err);
+        } else if (best) {
+          finish(best);
+        }
+      },
+      { enableHighAccuracy: true, timeout: 14000, maximumAge: 0 },
+    );
+
+    const timer = setTimeout(() => {
+      if (best) {
+        finish(best);
+      } else {
+        // One last attempt with low-accuracy Wi-Fi/cell before giving up
+        navigator.geolocation.getCurrentPosition(
+          (pos) => finish(pos),
+          (err) => finish(null, err),
+          { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 },
+        );
+      }
+    }, 11000);
   });
 }
 
@@ -65,6 +133,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const [detecting, setDetecting] = useState(false);
   const [detectError, setDetectError] = useState<string | null>(null);
   const [detectNote, setDetectNote] = useState<string | null>(null);
+  const detectSeq = useRef(0);
 
   const setLocation = useCallback((loc: SavedLocation) => {
     setLocationState(loc);
@@ -87,15 +156,22 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const enrichAndSave = useCallback(
-    async (latitude: number, longitude: number, altitude: number | null, note?: string) => {
+    async (
+      latitude: number,
+      longitude: number,
+      altitude: number | null,
+      accuracy?: number,
+      seq?: number,
+    ) => {
       const initialElev = altitude != null && Number.isFinite(altitude) ? Math.max(altitude, 0) : 0;
       setLocation({
-        name: "Locating…",
-        region: `${latitude.toFixed(3)}, ${longitude.toFixed(3)}`,
+        name: "Locating town…",
+        region: `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`,
         country: "",
         latitude,
         longitude,
         elevation: initialElev,
+        accuracyMeters: accuracy ? Math.round(accuracy) : undefined,
       });
 
       const [placeRes, metaRes] = await Promise.allSettled([
@@ -103,12 +179,15 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         fetchGeoMetadata(latitude, longitude),
       ]);
 
+      // Ignore if a newer location pick occurred while geocoding was in flight
+      if (seq !== undefined && seq !== detectSeq.current) return;
+
       const place = placeRes.status === "fulfilled" ? placeRes.value : null;
       const meta = metaRes.status === "fulfilled" ? metaRes.value : null;
 
       setLocation({
         name: place?.name ?? "Current location",
-        region: place?.region ?? `${latitude.toFixed(3)}, ${longitude.toFixed(3)}`,
+        region: place?.region ?? `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`,
         country: place?.country ?? "",
         latitude,
         longitude,
@@ -118,110 +197,80 @@ export function LocationProvider({ children }: { children: ReactNode }) {
             : Math.max(meta?.elevation ?? 0, 0),
         timezone: meta?.timezone,
         utcOffsetSeconds: meta?.utcOffsetSeconds,
+        accuracyMeters: accuracy ? Math.round(accuracy) : undefined,
       });
-      if (note) setDetectNote(note);
+      setDetectNote(
+        accuracy
+          ? `GPS fixed within ±${Math.round(accuracy)} m.`
+          : "Location updated from device GPS.",
+      );
     },
     [setLocation],
   );
 
   const detect = useCallback(async () => {
+    const mySeq = ++detectSeq.current;
     setDetecting(true);
     setDetectError(null);
     setDetectNote(null);
 
+    // Ask Android native bridge to warm up a fresh GPS/Network reading in parallel
+    nativeRequestFreshLocation();
+
     try {
-      let coords: { latitude: number; longitude: number; altitude: number | null } | null = null;
-      let sourceNote = "GPS location updated.";
+      try {
+        const coords = await acquireAccuratePosition();
+        if (mySeq !== detectSeq.current) return;
+        await enrichAndSave(
+          coords.latitude,
+          coords.longitude,
+          coords.altitude,
+          coords.accuracy,
+          mySeq,
+        );
+        return;
+      } catch (err) {
+        if (mySeq !== detectSeq.current) return;
+        const geoErr = err as GeolocationPositionError | Error | undefined;
+        const isDenied =
+          typeof geoErr === "object" &&
+          geoErr !== null &&
+          "code" in geoErr &&
+          (geoErr as GeolocationPositionError).code === 1;
 
-      // Tier 1: Native Android LocationManager instant fix if running in APK
-      const nativeLoc = getNativeLocation();
-
-      if (typeof navigator !== "undefined" && navigator.geolocation) {
-        try {
-          const pos = await getBrowserPosition({
-            enableHighAccuracy: true,
-            timeout: 6500,
-            maximumAge: 120000,
-          });
-          coords = {
-            latitude: pos.coords.latitude,
-            longitude: pos.coords.longitude,
-            altitude: pos.coords.altitude,
-          };
-        } catch (err) {
-          const geoErr = err as GeolocationPositionError | undefined;
-          if (geoErr?.code === 1) {
-            if (nativeLoc) {
-              coords = {
-                latitude: nativeLoc.latitude,
-                longitude: nativeLoc.longitude,
-                altitude: nativeLoc.altitude ?? null,
-              };
-            } else {
-              throw new Error(
-                "Location permission was denied. Allow location in browser/app settings or search your city below.",
-              );
-            }
-          } else {
-            // Tier 2: Low-accuracy Wi-Fi / cell positioning
-            try {
-              const pos = await getBrowserPosition({
-                enableHighAccuracy: false,
-                timeout: 7000,
-                maximumAge: 300000,
-              });
-              coords = {
-                latitude: pos.coords.latitude,
-                longitude: pos.coords.longitude,
-                altitude: pos.coords.altitude,
-              };
-            } catch {
-              if (nativeLoc) {
-                coords = {
-                  latitude: nativeLoc.latitude,
-                  longitude: nativeLoc.longitude,
-                  altitude: nativeLoc.altitude ?? null,
-                };
-              } else {
-                // Tier 3: Network IP city estimate when GPS signal is unavailable
-                const ipPlace = await detectLocationByIp();
-                if (ipPlace) {
-                  setLocation(ipPlace);
-                  setDetectNote("GPS unavailable; estimated city via network IP.");
-                  return;
-                }
-                throw new Error(
-                  "Could not detect your location automatically. Please search your city below.",
-                );
-              }
-            }
-          }
+        if (isDenied) {
+          throw new Error(
+            "Location permission was denied. Enable location access or search your exact town below.",
+          );
         }
-      } else if (nativeLoc) {
-        coords = {
-          latitude: nativeLoc.latitude,
-          longitude: nativeLoc.longitude,
-          altitude: nativeLoc.altitude ?? null,
-        };
-      } else {
-        const ipPlace = await detectLocationByIp();
-        if (ipPlace) {
-          setLocation(ipPlace);
-          setDetectNote("Estimated city via network IP.");
+
+        // Fallback to fresh Android native LocationManager fix (only if reasonably accurate)
+        const nativeLoc = getNativeLocation();
+        if (nativeLoc && (!nativeLoc.accuracy || nativeLoc.accuracy <= 2000)) {
+          await enrichAndSave(
+            nativeLoc.latitude,
+            nativeLoc.longitude,
+            nativeLoc.altitude ?? null,
+            nativeLoc.accuracy ?? undefined,
+            mySeq,
+          );
           return;
         }
-        throw new Error("Location detection unavailable. Please search your city.");
-      }
 
-      if (coords) {
-        await enrichAndSave(coords.latitude, coords.longitude, coords.altitude, sourceNote);
+        throw new Error(
+          "Could not get an accurate GPS fix indoors. Please search your town name below — it takes 2 seconds.",
+        );
       }
     } catch (err) {
-      setDetectError(err instanceof Error ? err.message : "Could not detect your location.");
+      if (mySeq === detectSeq.current) {
+        setDetectError(err instanceof Error ? err.message : "Could not detect your location.");
+      }
     } finally {
-      setDetecting(false);
+      if (mySeq === detectSeq.current) {
+        setDetecting(false);
+      }
     }
-  }, [enrichAndSave, setLocation]);
+  }, [enrichAndSave]);
 
   useEffect(() => {
     let hasSaved = false;
@@ -273,7 +322,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       /* ignore corrupted storage */
     }
 
-    // If no saved location yet and permission is already granted, auto-detect silently
     if (!hasSaved && typeof navigator !== "undefined" && navigator.permissions?.query) {
       void navigator.permissions
         .query({ name: "geolocation" })

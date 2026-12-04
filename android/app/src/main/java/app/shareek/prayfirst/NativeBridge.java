@@ -9,8 +9,11 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.location.Location;
+import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Build;
+import android.os.Bundle;
+import android.os.Looper;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 
@@ -54,7 +57,53 @@ public class NativeBridge {
 
     // ── Location helper ────────────────────────────────────────────────
 
-    /** Returns the freshest cached GPS/Network location if permission is granted, else "". */
+    private volatile Location latestLocation;
+
+    /** Requests a fresh GPS/Network location fix in the background on Android. */
+    @JavascriptInterface
+    @SuppressWarnings("deprecation")
+    public void requestFreshLocation() {
+        try {
+            boolean hasFine = activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                    == PackageManager.PERMISSION_GRANTED;
+            boolean hasCoarse = activity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                    == PackageManager.PERMISSION_GRANTED;
+            if (!hasFine && !hasCoarse) return;
+
+            final LocationManager lm = (LocationManager) ctx().getSystemService(Context.LOCATION_SERVICE);
+            if (lm == null) return;
+
+            activity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    final LocationListener listener = new LocationListener() {
+                        @Override
+                        public void onLocationChanged(Location loc) {
+                            if (loc != null) {
+                                latestLocation = loc;
+                                if (!loc.hasAccuracy() || loc.getAccuracy() <= 80f) {
+                                    try { lm.removeUpdates(this); } catch (SecurityException ignored) {}
+                                }
+                            }
+                        }
+                        @Override public void onStatusChanged(String p, int s, Bundle e) {}
+                        @Override public void onProviderEnabled(String p) {}
+                        @Override public void onProviderDisabled(String p) {}
+                    };
+                    try {
+                        if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, listener, Looper.getMainLooper());
+                        }
+                        if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                            lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1000L, 0f, listener, Looper.getMainLooper());
+                        }
+                    } catch (SecurityException | RuntimeException ignored) {}
+                }
+            });
+        } catch (Throwable ignored) {}
+    }
+
+    /** Returns the freshest GPS/Network location if permission is granted, else "". */
     @JavascriptInterface
     public String getLastKnownLocation() {
         try {
@@ -67,7 +116,7 @@ public class NativeBridge {
             LocationManager lm = (LocationManager) ctx().getSystemService(Context.LOCATION_SERVICE);
             if (lm == null) return "";
 
-            Location best = null;
+            Location best = latestLocation;
             List<String> providers = lm.getProviders(true);
             for (String p : providers) {
                 try {
@@ -87,6 +136,9 @@ public class NativeBridge {
             o.put("longitude", best.getLongitude());
             if (best.hasAltitude()) {
                 o.put("altitude", best.getAltitude());
+            }
+            if (best.hasAccuracy()) {
+                o.put("accuracy", best.getAccuracy());
             }
             return o.toString();
         } catch (Throwable t) {

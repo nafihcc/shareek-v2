@@ -137,6 +137,10 @@ export function LocationDialog({ open, onClose }: { open: boolean; onClose: () =
               {location.region ? `, ${location.region}` : ""}
               {location.timezone ? ` · ${location.timezone}` : ""}
             </p>
+            <p className="text-[11px] font-mono text-muted-foreground/80 mt-0.5">
+              {location.latitude.toFixed(4)}°, {location.longitude.toFixed(4)}°
+              {location.accuracyMeters ? ` (±${location.accuracyMeters} m)` : ""}
+            </p>
           </div>
           <button
             type="button"
