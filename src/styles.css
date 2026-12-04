@@ -1,0 +1,239 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-arabic: "Amiri Quran", "Scheherazade New", serif;
+  --font-naskh: "Scheherazade New", "Amiri", serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-gold: var(--gold);
+  --color-surface: var(--surface);
+  --color-mist: var(--mist);
+  --color-deep: var(--deep);
+  --color-hairline: var(--hairline);
+  --color-panel: var(--panel);
+  --color-overlay: var(--overlay);
+  --color-on-overlay: var(--on-overlay);
+}
+
+:root {
+  --radius: 0.85rem;
+
+  /* Warm Alabaster, Charcoal Ink & Deep Slate-Teal — calm, tactile, zero blur overdraw */
+  --brand: #1e4d4f;
+  --brand-soft: #2c6b6e;
+  --gold: #9a6b2f;
+  --surface: #f7f6f2;
+  --mist: #efede7;
+  --deep: #181a1b;
+  --hairline: #e5e2da;
+  --panel: #ffffff;
+  --overlay: #181a1b;
+  --on-overlay: #faf9f6;
+
+  --background: var(--surface);
+  --foreground: var(--deep);
+  --card: var(--panel);
+  --card-foreground: var(--deep);
+  --popover: var(--panel);
+  --popover-foreground: var(--deep);
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  --secondary: var(--mist);
+  --secondary-foreground: var(--deep);
+  --muted: var(--mist);
+  --muted-foreground: #5c6166;
+  --accent: var(--gold);
+  --accent-foreground: #ffffff;
+  --destructive: #c0392b;
+  --destructive-foreground: #ffffff;
+  --border: var(--hairline);
+  --input: #dcd8ce;
+  --ring: var(--brand);
+
+  --dial-fill: conic-gradient(from 0deg, #ede9df, #dce6e6, #ede9df);
+  --dial-shadow: inset 0 0 24px rgba(0, 0, 0, 0.08);
+}
+
+.dark {
+  color-scheme: dark;
+  --brand: #5aa6a8;
+  --brand-soft: #438a8c;
+  --gold: #cfa05e;
+  --surface: #0f1113;
+  --mist: #1d2125;
+  --deep: #edeae4;
+  --hairline: #282d33;
+  --panel: #16191c;
+  --overlay: #090b0c;
+  --on-overlay: #f2efe9;
+
+  --background: var(--surface);
+  --foreground: var(--deep);
+  --card: var(--panel);
+  --card-foreground: var(--deep);
+  --popover: var(--panel);
+  --popover-foreground: var(--deep);
+  --primary: var(--brand);
+  --primary-foreground: #0f1113;
+  --secondary: var(--mist);
+  --secondary-foreground: var(--deep);
+  --muted: var(--mist);
+  --muted-foreground: #9ba1a6;
+  --accent: var(--gold);
+  --accent-foreground: #0f1113;
+  --destructive: #e06c60;
+  --destructive-foreground: #0f1113;
+  --border: var(--hairline);
+  --input: #2e343b;
+  --ring: var(--brand);
+
+  --dial-fill: conic-gradient(from 0deg, #1d2226, #1b2a2b, #1d2226);
+  --dial-shadow: inset 0 0 28px rgba(0, 0, 0, 0.35);
+}
+
+:root:not(.dark) {
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    overscroll-behavior-y: contain;
+    scroll-behavior: smooth;
+  }
+
+  * {
+    border-color: var(--color-border);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a,
+  button {
+    text-decoration: none;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-deep);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    touch-action: manipulation;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Hardware-friendly crisp surfaces with zero backdrop-filter lag on Android WebView */
+@utility glass-panel {
+  background-color: var(--panel);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 1px 2px rgba(24, 26, 27, 0.04), 0 8px 24px -16px rgba(24, 26, 27, 0.08);
+}
+
+.dark .glass-panel {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+@utility font-arabic {
+  font-family: var(--font-arabic);
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+
+@utility font-naskh {
+  font-family: var(--font-naskh);
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+
+@utility quran-page {
+  background-color: #fbf9f4;
+}
+
+.dark .quran-page {
+  background-color: #14171a;
+}
+
+@utility cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 160px;
+}
+
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .glass-panel {
+    background: transparent !important;
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+  }
+  table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+  }
+  th,
+  td {
+    border: 1px solid #e2e8f0 !important;
+    padding: 6px 10px !important;
+    color: #1e293b !important;
+  }
+  th {
+    background-color: #f8fafc !important;
+    font-weight: bold !important;
+  }
+}

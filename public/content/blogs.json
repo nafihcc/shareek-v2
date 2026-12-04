@@ -1,0 +1,26 @@
+[
+  {
+    "id": "welcome-shareek-v2",
+    "slug": "welcome-to-shareek-v2",
+    "title": "Welcome to the New Shareek: Built for Speed, Clarity & Presence",
+    "category": "Updates",
+    "excerpt": "Why we rebuilt Shareek from the ground up — fixing location and timezone accuracy, removing visual clutter, and creating a calm space for daily worship.",
+    "content": "Assalamu Alaikum wa Rahmatullahi wa Barakatuh.\n\nShareek was created with a simple purpose: to keep our daily connection to Salah, the Noble Quran, and authentic Sunnah Adhkar free from distractions.\n\n### What Changed in Shareek\n\n- **Exact Location & Timezone Engine**: Whether you are in Kozhikode, Makkah, Dubai, or London, prayer times now calculate in the true local timezone of your selected city.\n- **Smooth Android Performance**: Removed heavy blurred background layers and excessive animations so scrolling through the Quran and daily schedules feels effortless.\n- **Categorized Adhkar & Quran Bookmarks**: Save your place in the Mushaf, browse Hisn al-Muslim supplications by occasion, and keep your worship consistent.\n\nMay Allah accept our small efforts and make them a means of benefit.",
+    "published": true,
+    "createdAt": "2026-12-04T12:00:00.000Z",
+    "updatedAt": "2026-12-04T12:00:00.000Z",
+    "readMinutes": 2
+  },
+  {
+    "id": "why-maghrib-four-minutes",
+    "slug": "understanding-the-four-minute-maghrib-margin",
+    "title": "Understanding True Dawn (20°) and the Four-Minute Maghrib Margin",
+    "category": "Fiqh & Prayer",
+    "excerpt": "A concise look at the astronomical criteria behind traditional Shāfiʿī prayer timetables and why certainty matters before beginning Salah.",
+    "content": "A prayer is valid only once its time has genuinely entered. In traditional reckoning across Kerala and classical Shāfiʿī scholarship, special care is taken at both ends of the day:\n\n### 1. Maghrib After Complete Sunset\n\nPublished astronomical tables record sunset as the moment the upper limb of the solar disc meets the visible horizon (taking 0.833° atmospheric refraction into account). Ensuring the entire solar disc has set requires an additional safety margin — which is why Shareek enters Maghrib **four minutes** after visible sunset.\n\n### 2. True Dawn vs. False Dawn\n\nAt Fajr, the horizontal white light (*al-fajr al-ṣādiq*) spreads across the horizon at **20°** below the astronomical horizon, while Isha enters when the final red twilight fades at **18°**.\n\nAs always, when praying in congregation at a local masjid, follow your masjid's established timetable.",
+    "published": true,
+    "createdAt": "2026-12-03T09:00:00.000Z",
+    "updatedAt": "2026-12-03T09:00:00.000Z",
+    "readMinutes": 2
+  }
+]

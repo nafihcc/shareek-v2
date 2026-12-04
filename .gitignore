@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-gh/
+.tanstack/
+.nitro/
+.output/
+*.apk
+android/app/src/main/assets/www/
+android/.gradle/
+android/build/
+android/app/build/
+.DS_Store
