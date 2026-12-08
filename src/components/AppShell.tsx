@@ -164,17 +164,17 @@ export function AppShell({ children }: { children: ReactNode }) {
       <PrayFirstSync />
 
       {/* Deliberate Frosted Header anchored to grid */}
-      <header className="sticky top-0 z-30 bg-panel/80 backdrop-blur-md border-b border-border">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 bg-panel/85 backdrop-blur-md border-b border-border">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand */}
-          <Link to="/" className="flex items-center gap-2.5 shrink-0 menu-btn">
-            <ShareekLogo className="size-9 shrink-0 rounded-[11px]" />
+          <Link to="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 menu-btn">
+            <ShareekLogo className="size-8 sm:size-9 shrink-0 rounded-[10px] sm:rounded-[11px]" />
             <div className="flex flex-col">
               <div className="flex items-baseline gap-1.5">
-                <span className="text-lg font-semibold tracking-tight font-display text-deep">
+                <span className="text-base sm:text-lg font-semibold tracking-tight font-display text-deep">
                   Shareek
                 </span>
-                <span className="text-xs font-arabic text-gold font-medium">شَرِيك</span>
+                <span className="text-[11px] sm:text-xs font-arabic text-gold font-medium">شَرِيك</span>
               </div>
               <span className="hidden sm:block text-[9px] uppercase tracking-[0.2em] text-muted-foreground -mt-0.5">
                 Prayer · Quran · Sunnah
@@ -250,11 +250,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setLocOpen(true)}
-              className="menu-btn neu-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-deep cursor-pointer max-w-[155px] sm:max-w-[220px]"
+              className="menu-btn neu-pill inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 min-h-[36px] py-1.5 rounded-full text-xs font-medium text-deep cursor-pointer max-w-[128px] sm:max-w-[220px]"
               title="Change location or calculation method"
             >
               <MapPin className="size-3.5 text-muted-foreground shrink-0" />
@@ -270,7 +270,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <div key={pathname} className="relative z-10 flex-1 anim-page">
+      <div key={pathname} className="relative z-10 flex-1 anim-page pb-24 lg:pb-0">
         {children}
       </div>
 
@@ -297,9 +297,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Android-first Floating Glass Bottom Dock */}
       <nav
         aria-label="Primary navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-[max(0.55rem,env(safe-area-inset-bottom))] pt-1 pointer-events-none"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 px-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 pointer-events-none"
       >
-        <div className="pointer-events-auto max-w-md mx-auto glass-panel rounded-[26px] px-2 py-1.5 grid grid-cols-5 gap-1">
+        <div className="pointer-events-auto max-w-md mx-auto bg-panel/92 backdrop-blur-md border border-hairline shadow-(--glass-shadow) rounded-[26px] px-1.5 py-1.5 grid grid-cols-5 gap-0.5">
           {MOBILE_TABS.map((tab) => {
             const Icon = tab.icon;
             const active = tab.to === "/" ? pathname === "/" : pathname.startsWith(tab.to);

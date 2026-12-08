@@ -61,6 +61,7 @@
   --deep: #0f172a;
   --hairline: rgba(255, 255, 255, 0.55);
   --panel: rgba(255, 255, 255, 0.82);
+  --panel-solid: rgba(255, 255, 255, 0.96);
   --overlay: #0f172a;
   --on-overlay: #f8fafc;
 
@@ -105,6 +106,7 @@
   --deep: #f1f5f9;
   --hairline: rgba(255, 255, 255, 0.08);
   --panel: rgba(17, 26, 46, 0.84);
+  --panel-solid: rgba(17, 26, 46, 0.96);
   --overlay: #040812;
   --on-overlay: #f8fafc;
 
@@ -147,6 +149,7 @@
   html {
     overscroll-behavior-y: contain;
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   * {
@@ -160,6 +163,7 @@
   }
 
   body {
+    overflow-x: clip;
     background-color: var(--color-surface);
     color: var(--color-deep);
     font-family: var(--font-sans);
@@ -318,6 +322,29 @@
 @media (hover: hover) {
   .menu-btn:hover {
     transform: translateY(-1px);
+  }
+}
+
+/* Eliminate multi-layer backdrop-blur scroll jank on phones while preserving frosted depth */
+@media (max-width: 1023px) {
+  .glass-panel,
+  .neu-pill {
+    background-color: var(--panel-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-sheet-up,
+  .anim-backdrop,
+  .anim-menu-item,
+  .anim-dropdown,
+  .anim-page {
+    animation: none !important;
+  }
+  .menu-btn {
+    transition: none !important;
   }
 }
 

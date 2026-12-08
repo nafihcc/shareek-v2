@@ -140,15 +140,15 @@ function DuasPage() {
   };
 
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-9 pb-16">
+    <main className="max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-9 pb-8 sm:pb-16">
       {/* Header */}
-      <header className="border-b border-hairline pb-6 mb-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      <header className="border-b border-hairline pb-5 sm:pb-6 mb-5 sm:mb-6">
+        <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">
               Hisn al-Muslim · حصن المسلم
             </p>
-            <h1 className="mt-1 text-3xl sm:text-4xl font-semibold text-deep font-display tracking-tight">
+            <h1 className="mt-1 text-2xl sm:text-4xl font-semibold text-deep font-display tracking-tight">
               Adhkar & Duas
             </h1>
             <p className="mt-2 text-sm text-muted-foreground max-w-xl leading-relaxed">
@@ -215,7 +215,7 @@ function DuasPage() {
               placeholder="Search dua or occasion…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-xl border border-input bg-panel pl-9 pr-3 py-2 text-xs text-deep placeholder:text-muted-foreground focus:border-brand outline-none"
+              className="w-full min-h-[42px] rounded-xl border border-input bg-panel pl-9 pr-3 py-2 text-sm sm:text-xs text-deep placeholder:text-muted-foreground focus:border-brand outline-none"
             />
           </div>
         </div>

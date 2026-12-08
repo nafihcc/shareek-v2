@@ -196,7 +196,7 @@ function MasjidPage() {
             ))}
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
             {(
               [
                 ["all", `All (${masjids.length})`],
@@ -226,7 +226,7 @@ function MasjidPage() {
               placeholder="Filter mosque name…"
               value={filterQuery}
               onChange={(e) => setFilterQuery(e.target.value)}
-              className="w-full rounded-xl border border-input bg-panel pl-9 pr-3 py-2 text-xs text-deep outline-none focus:border-brand"
+              className="w-full min-h-[42px] rounded-xl border border-input bg-panel pl-9 pr-3 py-2 text-sm sm:text-xs text-deep outline-none focus:border-brand"
             />
           </div>
         </div>

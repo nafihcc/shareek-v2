@@ -75,13 +75,13 @@ function QiblaPage() {
   const aligned = heading != null && Math.min(relative, 360 - relative) < 5;
 
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-9 pb-16">
+    <main className="max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-9 pb-8 sm:pb-16">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">
             Qibla · القبلة
           </p>
-          <h1 className="mt-1 text-3xl sm:text-4xl font-semibold text-deep font-display tracking-tight">
+          <h1 className="mt-1 text-2xl sm:text-4xl font-semibold text-deep font-display tracking-tight">
             Direction to the Kaʿbah
           </h1>
         </div>
@@ -122,8 +122,8 @@ function QiblaPage() {
         ))}
       </div>
 
-      <div className="mt-6 grid lg:grid-cols-5 gap-6">
-        <div className="lg:col-span-3 glass-panel rounded-3xl p-6 grid place-items-center min-h-[340px]">
+      <div className="mt-5 grid lg:grid-cols-5 gap-5 sm:gap-6">
+        <div className="lg:col-span-3 glass-panel rounded-3xl p-4 sm:p-6 grid place-items-center min-h-[300px] sm:min-h-[340px] overflow-hidden">
           {style === "ar" ? (
             <ArView relative={relative} aligned={aligned} listening={listening} />
           ) : (

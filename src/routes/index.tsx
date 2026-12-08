@@ -107,26 +107,26 @@ function Home() {
   const bearing = qiblaBearing(location.latitude, location.longitude);
 
   return (
-    <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-9 pb-12">
+    <main className="max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-9 pb-6 sm:pb-12">
       {/* Top Location & Hijri Date Header aligned strictly to grid */}
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-        <div>
+      <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="inline-block size-1.5 rounded-full bg-brand" />
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">
+            <span className="inline-block size-1.5 rounded-full bg-brand shrink-0" />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand truncate">
               {hijri || "Today"}
             </p>
           </div>
           <button
             type="button"
             onClick={() => setDialog(true)}
-            className="mt-1 inline-flex items-center gap-1.5 text-left group cursor-pointer"
+            className="mt-1 inline-flex items-center gap-1 text-left group cursor-pointer max-w-full"
           >
-            <h1 className="text-3xl sm:text-[2.25rem] font-semibold text-deep font-display tracking-tight leading-none group-hover:text-brand transition-colors">
+            <h1 className="text-2xl sm:text-[2.25rem] font-semibold text-deep font-display tracking-tight leading-tight group-hover:text-brand transition-colors truncate">
               {location.name}
               {location.region ? `, ${location.region.split(",")[0]}` : ""}
             </h1>
-            <ChevronRight className="size-5 text-muted-foreground group-hover:text-brand transition-colors mt-0.5" />
+            <ChevronRight className="size-5 text-muted-foreground group-hover:text-brand transition-colors mt-0.5 shrink-0" />
           </button>
           {isDefault && !detecting && (
             <button
@@ -208,13 +208,13 @@ function Home() {
               </span>
             </div>
 
-            <div className="relative z-10 mt-6 flex items-end justify-between gap-4">
-              <div>
-                <div className="flex items-baseline gap-2.5">
-                  <p className="text-4xl sm:text-[2.75rem] font-semibold font-display tracking-tight leading-none">
+            <div className="relative z-10 mt-5 sm:mt-6 flex items-end justify-between gap-3 sm:gap-4">
+              <div className="min-w-0">
+                <div className="flex items-baseline gap-2">
+                  <p className="text-3xl sm:text-[2.75rem] font-semibold font-display tracking-tight leading-none">
                     {next ? PRAYER_LABELS[next.key] : "—"}
                   </p>
-                  <span className="font-arabic text-lg text-slate-300/80">
+                  <span className="font-arabic text-base sm:text-lg text-slate-300/80">
                     {next ? PRAYER_META[next.key].arabic : ""}
                   </span>
                 </div>
@@ -226,8 +226,8 @@ function Home() {
                   )}
                 </p>
               </div>
-              <div className="text-right">
-                <p className="text-3xl sm:text-4xl font-semibold font-display tabular-nums text-white leading-none">
+              <div className="text-right shrink-0">
+                <p className="text-2xl sm:text-4xl font-semibold font-display tabular-nums text-white leading-none">
                   {next ? formatTime(next.at, hour12, location.timezone) : "--:--"}
                 </p>
                 {location.timezone && (
@@ -300,19 +300,19 @@ function Home() {
         {/* Right: Today's Prayer Times Card */}
         <div className="lg:col-span-7 flex">
           <div className="glass-panel rounded-3xl overflow-hidden w-full flex flex-col justify-between">
-            <div className="px-5 sm:px-6 py-4 border-b border-border flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Sparkles className="size-4 text-brand" />
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-deep">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-border flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Sparkles className="size-4 text-brand shrink-0" />
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-deep truncate">
                   Today&apos;s Prayer Times
                 </p>
               </div>
               <Link
                 to="/calendar"
-                className="menu-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EEF2F6] dark:bg-slate-800 text-xs font-semibold text-brand hover:bg-[#DBEAFE] transition"
+                className="menu-btn inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#EEF2F6] dark:bg-slate-800 text-[11px] sm:text-xs font-semibold text-brand hover:bg-[#DBEAFE] transition shrink-0"
               >
                 <CalendarDays className="size-3.5" />
-                <span>Monthly Timetable</span>
+                <span>Timetable</span>
               </Link>
             </div>
 
@@ -324,20 +324,20 @@ function Home() {
                 return (
                   <div
                     key={key}
-                    className={`px-5 sm:px-6 py-3.5 sm:py-4 flex items-center gap-4 transition-colors ${
+                    className={`px-4 sm:px-6 py-3 sm:py-4 flex items-center gap-3 sm:gap-4 transition-colors ${
                       isNext
                         ? "bg-[#1E3A8A]/[0.07] dark:bg-blue-500/10"
                         : ""
                     }`}
                   >
                     <div
-                      className={`size-10 rounded-full grid place-items-center shrink-0 ${
+                      className={`size-9 sm:size-10 rounded-full grid place-items-center shrink-0 ${
                         isNext
                           ? "bg-[#1E3A8A] text-white dark:bg-blue-500 dark:text-slate-950"
                           : meta.tint
                       }`}
                     >
-                      <Icon className="size-[18px]" />
+                      <Icon className="size-[17px] sm:size-[18px]" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
@@ -353,12 +353,12 @@ function Home() {
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-muted-foreground truncate mt-0.5">
+                      <p className="text-[11px] sm:text-xs text-muted-foreground truncate mt-0.5">
                         {prayerBasis(key, settings)}
                       </p>
                     </div>
                     <p
-                      className={`text-lg sm:text-xl font-semibold tabular-nums ${
+                      className={`text-base sm:text-xl font-semibold tabular-nums shrink-0 ${
                         isNext
                           ? "text-[#1E3A8A] dark:text-blue-300 font-bold"
                           : "text-deep"
@@ -375,14 +375,14 @@ function Home() {
       </section>
 
       {/* Explore Shareek */}
-      <section className="mt-10">
-        <div className="flex items-center justify-center mb-5">
+      <section className="mt-8 sm:mt-10">
+        <div className="flex items-center justify-center mb-4 sm:mb-5">
           <span className="px-4 py-1.5 rounded-full bg-[#0F172A] text-white dark:bg-slate-800 text-[11px] font-semibold uppercase tracking-[0.16em]">
             Explore Shareek
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           {[
             {
               to: "/quran",
@@ -418,7 +418,7 @@ function Home() {
               <Link
                 key={card.to}
                 to={card.to}
-                className="menu-btn glass-panel rounded-2xl p-5 flex flex-col gap-3.5"
+                className="menu-btn glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-2.5 sm:gap-3.5"
               >
                 <div className={`size-10 rounded-full grid place-items-center ${card.tint}`}>
                   <Icon className="size-[18px]" />

@@ -230,7 +230,7 @@ function BlogsPage() {
             placeholder="Search articles…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full rounded-xl border border-input bg-panel pl-9 pr-3 py-2 text-xs text-deep outline-none focus:border-brand"
+            className="w-full min-h-[42px] rounded-xl border border-input bg-panel pl-9 pr-3 py-2 text-sm sm:text-xs text-deep outline-none focus:border-brand"
           />
         </div>
       </div>

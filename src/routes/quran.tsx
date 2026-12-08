@@ -519,55 +519,55 @@ function QuranPage() {
   const arabicFontClass = fontStyle === "uthmani" ? "font-arabic" : "font-naskh";
 
   return (
-    <main ref={topRef} className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-20">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <main ref={topRef} className="max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-8 pb-8 sm:pb-20">
+      <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">
             Al-Qur&apos;an al-Karim · القرآن الكريم
           </p>
-          <h1 className="mt-1 text-3xl sm:text-4xl font-semibold text-deep font-display tracking-tight">
+          <h1 className="mt-1 text-2xl sm:text-4xl font-semibold text-deep font-display tracking-tight">
             The Noble Quran
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setPanel(panel === "surahs" ? "none" : "surahs")}
-            className={`menu-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
+            className={`menu-btn inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 min-h-[40px] py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
               panel === "surahs"
                 ? "bg-brand text-primary-foreground border-brand"
                 : "bg-panel border-hairline text-deep hover:bg-mist"
             }`}
           >
-            <Search className="size-3.5" />
+            <Search className="size-3.5 shrink-0" />
             <span>Surahs</span>
           </button>
 
           <button
             type="button"
             onClick={() => setPanel(panel === "jump" ? "none" : "jump")}
-            className={`menu-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
+            className={`menu-btn inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 min-h-[40px] py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
               panel === "jump"
                 ? "bg-brand text-primary-foreground border-brand"
                 : "bg-panel border-hairline text-deep hover:bg-mist"
             }`}
           >
-            <Compass className="size-3.5" />
-            <span>Page / Juz</span>
+            <Compass className="size-3.5 shrink-0" />
+            <span className="truncate">Page / Juz</span>
           </button>
 
           <button
             type="button"
             onClick={() => setPanel(panel === "bookmarks" ? "none" : "bookmarks")}
-            className={`menu-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
+            className={`menu-btn inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 min-h-[40px] py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
               panel === "bookmarks"
                 ? "bg-brand text-primary-foreground border-brand"
                 : "bg-panel border-hairline text-deep hover:bg-mist"
             }`}
           >
-            <Bookmark className="size-3.5" />
-            <span>Bookmarks ({bookmarks.length})</span>
+            <Bookmark className="size-3.5 shrink-0" />
+            <span className="truncate">Saved ({bookmarks.length})</span>
           </button>
         </div>
       </div>
@@ -780,27 +780,39 @@ function QuranPage() {
 
       {/* Main Mushaf Card */}
       <section className="mt-4 glass-panel rounded-3xl overflow-hidden border-gold/25">
-        <div className="px-4 sm:px-6 py-3.5 border-b border-hairline flex flex-wrap items-center justify-between gap-3 bg-surface/75">
-          <div className="flex rounded-xl bg-mist p-1 border border-hairline">
+        <div className="px-3.5 sm:px-6 py-3 sm:py-3.5 border-b border-hairline flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 bg-surface/75">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex rounded-xl bg-mist p-1 border border-hairline">
+              <button
+                type="button"
+                onClick={() => switchMode("page")}
+                className={`menu-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                  mode === "page" ? "bg-brand text-primary-foreground shadow-2xs" : "text-muted-foreground hover:text-deep"
+                }`}
+              >
+                <BookOpen className="size-3.5" />
+                <span>Page</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMode("scroll")}
+                className={`menu-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                  mode === "scroll" ? "bg-brand text-primary-foreground shadow-2xs" : "text-muted-foreground hover:text-deep"
+                }`}
+              >
+                <List className="size-3.5" />
+                <span>Surah</span>
+              </button>
+            </div>
+
             <button
               type="button"
-              onClick={() => switchMode("page")}
-              className={`menu-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                mode === "page" ? "bg-brand text-primary-foreground shadow-2xs" : "text-muted-foreground hover:text-deep"
-              }`}
+              onClick={toggleAll}
+              disabled={loading || ayahs.length === 0}
+              className="sm:hidden menu-btn inline-flex items-center gap-1.5 px-3.5 min-h-[38px] py-2 rounded-xl bg-brand text-primary-foreground text-xs font-semibold hover:bg-brand-soft disabled:opacity-50 cursor-pointer"
             >
-              <BookOpen className="size-3.5" />
-              <span>Page</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => switchMode("scroll")}
-              className={`menu-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                mode === "scroll" ? "bg-brand text-primary-foreground shadow-2xs" : "text-muted-foreground hover:text-deep"
-              }`}
-            >
-              <List className="size-3.5" />
-              <span>Surah Scroll</span>
+              {playingAll ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
+              <span>{playingAll ? "Pause" : "Listen"}</span>
             </button>
           </div>
 
@@ -817,12 +829,12 @@ function QuranPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center justify-between sm:justify-end gap-1.5">
             <button
               type="button"
               onClick={toggleFontStyle}
               title="Switch Arabic typeface"
-              className="menu-btn px-2.5 py-1.5 rounded-xl border border-hairline bg-panel text-[11px] font-semibold text-deep hover:bg-mist cursor-pointer"
+              className="menu-btn px-3 min-h-[38px] py-1.5 rounded-xl border border-hairline bg-panel text-[11px] font-semibold text-deep hover:bg-mist cursor-pointer"
             >
               {fontStyle === "uthmani" ? "Uthmani" : "Naskh"}
             </button>
@@ -832,16 +844,16 @@ function QuranPage() {
                 type="button"
                 onClick={() => updateFontSize(-2)}
                 aria-label="Decrease font size"
-                className="p-1.5 text-muted-foreground hover:text-deep cursor-pointer"
+                className="p-2 text-muted-foreground hover:text-deep cursor-pointer"
               >
                 <Minus className="size-3.5" />
               </button>
-              <span className="px-1 text-[11px] font-mono text-muted-foreground">{fontSize}</span>
+              <span className="px-1.5 text-[11px] font-mono text-muted-foreground">{fontSize}</span>
               <button
                 type="button"
                 onClick={() => updateFontSize(2)}
                 aria-label="Increase font size"
-                className="p-1.5 text-muted-foreground hover:text-deep cursor-pointer"
+                className="p-2 text-muted-foreground hover:text-deep cursor-pointer"
               >
                 <Plus className="size-3.5" />
               </button>
@@ -851,7 +863,7 @@ function QuranPage() {
               type="button"
               onClick={toggleCurrentBookmark}
               aria-label="Bookmark this reading position"
-              className={`menu-btn p-2 rounded-xl border cursor-pointer ${
+              className={`menu-btn p-2 min-h-[38px] min-w-[38px] grid place-items-center rounded-xl border cursor-pointer ${
                 isCurrentBookmarked
                   ? "bg-gold/15 border-gold/40 text-gold"
                   : "bg-panel border-hairline text-muted-foreground hover:text-deep"
@@ -868,33 +880,33 @@ function QuranPage() {
               type="button"
               onClick={toggleAll}
               disabled={loading || ayahs.length === 0}
-              className="menu-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand text-primary-foreground text-xs font-semibold hover:bg-brand-soft disabled:opacity-50 cursor-pointer"
+              className="hidden sm:inline-flex menu-btn items-center gap-1.5 px-3 py-2 rounded-xl bg-brand text-primary-foreground text-xs font-semibold hover:bg-brand-soft disabled:opacity-50 cursor-pointer"
             >
               {playingAll ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
-              <span className="hidden sm:inline">{playingAll ? "Pause" : "Listen"}</span>
+              <span>{playingAll ? "Pause" : "Listen"}</span>
             </button>
           </div>
         </div>
 
         {/* Top Page Stepper */}
-        <div className="px-4 sm:px-6 py-2.5 border-b border-hairline flex items-center justify-between text-xs bg-panel">
+        <div className="px-3.5 sm:px-6 py-2.5 border-b border-hairline flex items-center justify-between gap-2 text-xs bg-panel">
           <button
             type="button"
             disabled={mode === "page" ? mushafPage <= 1 : surahNumber <= 1}
             onClick={() => handleStep(-1)}
-            className="menu-btn inline-flex items-center gap-1 font-semibold text-deep disabled:opacity-35 hover:text-brand cursor-pointer"
+            className="menu-btn inline-flex items-center gap-1 min-h-[36px] px-1 font-semibold text-deep disabled:opacity-35 hover:text-brand cursor-pointer shrink-0"
           >
             <ChevronLeft className="size-4" />
             <span>{mode === "page" ? "Prev Page" : "Prev Surah"}</span>
           </button>
 
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-[11px] text-muted-foreground text-center truncate">
             {audioError ? (
               <span className="text-destructive font-medium">{audioError}</span>
             ) : mode === "page" ? (
-              "Swipe left or right to turn pages"
+              "Swipe to turn"
             ) : (
-              "Tap any verse to listen"
+              "Tap verse to play"
             )}
           </span>
 
@@ -902,7 +914,7 @@ function QuranPage() {
             type="button"
             disabled={mode === "page" ? mushafPage >= 604 : surahNumber >= 114}
             onClick={() => handleStep(1)}
-            className="menu-btn inline-flex items-center gap-1 font-semibold text-deep disabled:opacity-35 hover:text-brand cursor-pointer"
+            className="menu-btn inline-flex items-center gap-1 min-h-[36px] px-1 font-semibold text-deep disabled:opacity-35 hover:text-brand cursor-pointer shrink-0"
           >
             <span>{mode === "page" ? "Next Page" : "Next Surah"}</span>
             <ChevronRight className="size-4" />
@@ -931,7 +943,7 @@ function QuranPage() {
               }
             }}
           >
-            <div className="max-w-3xl mx-auto rounded-2xl border border-gold/25 bg-panel/45 p-5 sm:p-8 shadow-inner">
+            <div className="max-w-3xl mx-auto rounded-2xl border border-gold/25 bg-panel/45 p-3.5 sm:p-8 shadow-inner">
               <div
                 lang="ar"
                 dir="rtl"
@@ -1075,21 +1087,22 @@ function QuranPage() {
         )}
 
         {/* Bottom Navigation Footer */}
-        <footer className="px-4 sm:px-6 py-3.5 border-t border-hairline flex items-center justify-between gap-3 bg-panel">
+        <footer className="px-3.5 sm:px-6 py-3 sm:py-3.5 border-t border-hairline flex items-center justify-between gap-2 bg-panel">
           <button
             type="button"
             disabled={mode === "page" ? mushafPage <= 1 : surahNumber <= 1}
             onClick={() => handleStep(-1)}
-            className="menu-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-hairline text-xs font-semibold text-deep disabled:opacity-35 hover:bg-mist cursor-pointer"
+            className="menu-btn inline-flex items-center gap-1.5 px-3 sm:px-3.5 min-h-[40px] py-2 rounded-xl border border-hairline text-xs font-semibold text-deep disabled:opacity-35 hover:bg-mist cursor-pointer"
           >
             <ChevronLeft className="size-4" />
-            <span>{mode === "page" ? "Previous Page" : "Previous Surah"}</span>
+            <span className="sm:hidden">Prev</span>
+            <span className="hidden sm:inline">{mode === "page" ? "Previous Page" : "Previous Surah"}</span>
           </button>
 
           <button
             type="button"
             onClick={() => topRef.current?.scrollIntoView({ behavior: "smooth" })}
-            className="inline-flex items-center gap-1 text-xs font-mono text-muted-foreground hover:text-brand cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-mono text-muted-foreground hover:text-brand cursor-pointer px-2 py-2"
           >
             <ChevronsUp className="size-3.5" />
             <span>{mode === "page" ? `${mushafPage} / 604` : `${surahNumber} / 114`}</span>
@@ -1099,9 +1112,10 @@ function QuranPage() {
             type="button"
             disabled={mode === "page" ? mushafPage >= 604 : surahNumber >= 114}
             onClick={() => handleStep(1)}
-            className="menu-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-hairline text-xs font-semibold text-deep disabled:opacity-35 hover:bg-mist cursor-pointer"
+            className="menu-btn inline-flex items-center gap-1.5 px-3 sm:px-3.5 min-h-[40px] py-2 rounded-xl border border-hairline text-xs font-semibold text-deep disabled:opacity-35 hover:bg-mist cursor-pointer"
           >
-            <span>{mode === "page" ? "Next Page" : "Next Surah"}</span>
+            <span className="sm:hidden">Next</span>
+            <span className="hidden sm:inline">{mode === "page" ? "Next Page" : "Next Surah"}</span>
             <ChevronRight className="size-4" />
           </button>
         </footer>

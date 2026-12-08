@@ -155,9 +155,11 @@ function CalendarPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-surface border-b border-hairline text-muted-foreground text-xs">
-                <th className="text-left font-semibold px-4 sm:px-5 py-3">Date</th>
+                <th className="sticky left-0 z-10 bg-surface text-left font-semibold px-3.5 sm:px-5 py-3 shadow-[1px_0_0_var(--border)]">
+                  Date
+                </th>
                 {PRAYER_ORDER.map((k) => (
-                  <th key={k} className="text-right font-semibold px-3 sm:px-5 py-3">
+                  <th key={k} className="text-right font-semibold px-3 sm:px-5 py-3 whitespace-nowrap">
                     {PRAYER_LABELS[k]}
                   </th>
                 ))}
@@ -168,7 +170,11 @@ function CalendarPage() {
                 const isToday = day.toDateString() === todayKey;
                 return (
                   <tr key={day.toISOString()} className={isToday ? "bg-brand/[0.07]" : ""}>
-                    <td className="px-4 sm:px-5 py-2.5 font-medium text-deep whitespace-nowrap text-xs sm:text-sm">
+                    <td
+                      className={`sticky left-0 z-10 px-3.5 sm:px-5 py-2.5 font-medium text-deep whitespace-nowrap text-xs sm:text-sm shadow-[1px_0_0_var(--border)] ${
+                        isToday ? "bg-mist font-semibold text-brand" : "bg-surface"
+                      }`}
+                    >
                       {day.toLocaleDateString("en-GB", { day: "2-digit", weekday: "short" })}
                     </td>
                     {PRAYER_ORDER.map((k) => (
